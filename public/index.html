@@ -26,6 +26,8 @@ input{padding:9px;border:1px solid var(--line);border-radius:6px;width:90px;text
 .g{display:block;width:100%;text-align:left;background:none;border:1px dashed var(--line);color:var(--fg);padding:7px 10px;margin:4px 0;border-radius:6px}
 button.g{cursor:pointer}.g small{color:var(--mut)}
 .err{color:#c0392b;font-weight:700}
+.boards{display:grid;gap:12px}
+@media (min-width:760px){.boards{grid-template-columns:1fr 1fr}main{max-width:1040px}}
 </style></head><body><main><h1>Numerico</h1><p class="mut">A tile-laying maths game. Play a friend or a stranger online.</p><div id="app"></div></main>
 <script src="engine.js"></script>
 <script>
@@ -45,7 +47,7 @@ const pi=POS[S.pos[v]].findIndex(([a,c])=>a==q&&c==r),pts=[0,1,2,3,4,5].map(i=>{
 let fill='var(--card)',cls='free',tx='';const f=(dy,sz,s)=>`<text x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="middle" font-family="Trebuchet MS,Verdana,sans-serif" font-size="${sz}" font-weight="700" fill="${pi>=0?'#fff':'#1d2330'}">${s}</text>`;
 if(b){fill=C[b.c];cls='';tx=f(2,5.5,T[b.t].slice(0,3).toUpperCase())}
 else if(t){fill=C[t.c];cls='';tx=f(1,t.l.length>3?8:9.5,t.l)+f(8,4.6,T[t.t].toUpperCase())}
-else if(pi>=0){fill='#6a3fe0';cls='';tx=f(3.5,10.5,'ABC'[pi])}
+else if(pi>=0){fill='#6a3fe0';cls='';tx=f(3.5,10.5,mine||S.over?'ABC'[pi]:'')}
 h+=`<g data-k="${k}" class="${cls}"><polygon points="${pts}" fill="${fill}" stroke="var(--line)"/>${tx}</g>`}
 return`<svg viewBox="-155 -140 310 280" class="bd ${sel!=null&&mine?'go':''}">${h}</svg>`}
 const tile=(t,z)=>`<button class="tile ${sel==t.id&&z=='hand'?'sel':''}" data-id="${t.id}" data-z="${z}" style="background:${C[t.c]}">${t.l}<small>${T[t.t]}</small></button>`;
@@ -53,25 +55,24 @@ const types=()=>`<div class="card"><b>Number types</b>${TYPEINFO.map(([n,d])=>`<
 function lobby(){return`<div class="card"><h2>Play online</h2><button class="btn" data-a="quick">Quick match</button><p class="mut">Get paired with the next player who is looking for a game.</p></div>
 <div class="card"><h2>Play a friend</h2><button class="btn" data-a="create">Create a game</button><p class="mut">You get a 4-letter code to send to your friend.</p>
 <input id="cd" maxlength="4" placeholder="CODE" autocomplete="off"> <button class="btn" data-a="join">Join</button></div>${info?`<p class="${info.includes('code')||info.includes('Looking')?'mut':'err'}">${info}</p>`:''}${types()}`}
-function game(){const mine=view==you,sc=Engine.score(S,view),yt=S.turn==you&&!S.over;let h='';
+function game(){const sc=Engine.score(S,you),op=Engine.score(S,1-you),yt=S.turn==you&&!S.over;let h='';
 if(S.over){const r=[0,1].map(i=>Engine.score(S,i)),w=r[0].total!=r[1].total?(r[0].total>r[1].total?0:1):r[0].num!=r[1].num?(r[0].num>r[1].num?0:1):r[0].gl!=r[1].gl?(r[0].gl>r[1].gl?0:1):-1;
-h=`<h2>${w<0?'A tie, so victory is shared!':w==you?'You win!':'Your opponent wins'}</h2>`+[0,1].map(i=>`<div class="card"><b>${i==you?'You':'Opponent'}: ${r[i].total} points</b><br>Colour patterns ${r[i].col} × 10, number patterns ${r[i].num} × 15, goals ${r[i].gl} × 30</div>${board(i)}`).join('')+`<button class="btn" data-a="again">Play again</button> <button class="btn" data-a="leave">Leave</button>`;return h}
+h=`<h2>${w<0?'A tie, so victory is shared!':w==you?'You win!':'Your opponent wins'}</h2><div class="boards">`+[you,1-you].map(i=>`<div><div class="card"><b>${i==you?'You':'Opponent'}: ${r[i].total} points</b><br>Colour patterns ${r[i].col} × 10, number patterns ${r[i].num} × 15, goals ${r[i].gl} × 30<br><small class="mut">Goals: ${S.goals[i].map(g=>GOALS[g].n).join(', ')}</small></div>${board(i)}</div>`).join('')+`</div><p><button class="btn" data-a="again">Play again</button> <button class="btn" data-a="leave">Leave</button></p>`;return h}
 h=`<h2>${yt?(S.phase=='place'?'Your turn: place a tile on a free hex':'Now take a tile from the market'):'Waiting for your opponent…'}</h2>${info?`<p class="err">${info}</p>`:''}
-<div class="tabs"><button data-view="${you}" class="${mine?'on':''}">My board</button><button data-view="${1-you}" class="${mine?'':'on'}">Opponent’s board</button></div>${board(view)}
-<p class="mut">Patterns so far: colour ${sc.col}, number ${sc.num}, goals ${sc.gl}. Total ${sc.total}.</p>
+<div class="boards"><div><h3>Your board</h3>${board(you)}<p class="mut">Patterns so far: colour ${sc.col}, number ${sc.num}, goals ${sc.gl}. Total ${sc.total}.</p></div>
+<div><h3>Opponent’s board</h3>${board(1-you)}<p class="mut">Patterns so far: colour ${op.col}, number ${op.num}.</p></div></div>
 <h3>Your hand</h3><div class="row">${S.hands[you].map(t=>tile(t,'hand')).join('')}</div>
 <h3>Market</h3><div class="row ${yt&&S.phase=='take'?'':'dim'}">${S.market.map(t=>tile(t,'market')).join('')}</div>
-<h3>${mine?'Your goals':'Opponent’s goals'}</h3>${mine?'<p class="mut">Tap a goal to swap its spot with the next one.</p>':''}`+
-S.goals[view].map((g,i)=>`<${mine?'button':'div'} class="g" data-sw="${i}"><b>${'ABC'[i]}</b> ${GOALS[g].n}<br><small>${GOALS[g].d}</small></${mine?'button':'div'}>`).join('')+types();return h}
+<h3>Your secret goals</h3><p class="mut">Tap a goal to swap its spot with the next one.</p>`+
+S.goals[you].map((g,i)=>`<button class="g" data-sw="${i}"><b>${'ABC'[i]}</b> ${GOALS[g].n}<br><small>${GOALS[g].d}</small></button>`).join('')+types();return h}
 function render(){document.getElementById('app').innerHTML=S?game():lobby()}
 document.getElementById('app').addEventListener('click',e=>{const el=e.target.closest('[data-k],[data-id],[data-sw],[data-view],[data-a]');if(!el)return;const d=el.dataset,mv=m=>send({t:'move',m});
 if(d.a=='quick')send({t:'quick'});else if(d.a=='create')send({t:'create'});
 else if(d.a=='join')send({t:'join',code:document.getElementById('cd').value});
 else if(d.a=='again')send({t:'again'});else if(d.a=='leave'){if(ws)ws.close();S=null;info=''}
-else if('view' in d)view=+d.view;
-else if('sw' in d){if(view==you){const i=+d.sw;send({t:'move',m:{type:'swap',a:i,b:(i+1)%3}})}}
+else if('sw' in d){const i=+d.sw;send({t:'move',m:{type:'swap',a:i,b:(i+1)%3}})}
 else if('id' in d){if(S.turn==you&&d.z=='hand'&&S.phase=='place')sel=+d.id;else if(S.turn==you&&d.z=='market'&&S.phase=='take')send({t:'move',m:{type:'take',tile:+d.id}})}
-else if('k' in d){if(sel!=null&&view==you&&S.turn==you&&S.phase=='place'){send({t:'move',m:{type:'place',tile:sel,cell:d.k}})}}
+else if('k' in d){if(sel!=null&&S.turn==you&&S.phase=='place'){send({t:'move',m:{type:'place',tile:sel,cell:d.k}})}}
 render()});
 render();
 </script></body></html>

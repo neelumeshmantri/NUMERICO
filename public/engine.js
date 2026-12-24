@@ -39,7 +39,7 @@ function groups(s,p,key){let tot=0;const seen={};for(const [q,r] of ALL){const k
 let n=0,st=[k];seen[k]=1;while(st.length){const [xq,xr]=st.pop().split(',').map(Number);n++;
 for(const [dq,dr] of D){const y=K(xq+dq,xr+dr),b=cellAt(s,p,y);if(b&&!seen[y]&&b[key]==a[key]){seen[y]=1;st.push(y)}}}tot+=Math.floor(n/3)}return tot}
 function score(s,p){const col=groups(s,p,'c'),num=groups(s,p,'t');let gl=0;
-POS[s.pos[p]].forEach(([a,b],i)=>{if(D.every(([dq,dr])=>{const t=s.boards[p][K(a+dq,b+dr)];return t&&GOALS[s.goals[p][i]].f(t.n)}))gl++});
+POS[s.pos[p]].forEach(([a,b],i)=>{if(s.goals[p]&&D.every(([dq,dr])=>{const t=s.boards[p][K(a+dq,b+dr)];return t&&GOALS[s.goals[p][i]].f(t.n)}))gl++});
 return{col,num,gl,total:col*10+num*15+gl*30}}
 const E={C,T,D,K,ALL,INNER,BORDER,POS,GOALS,newGame,move,score,isFree,posKeys,full};
 if(typeof module!=='undefined')module.exports=E;else self.Engine=E;

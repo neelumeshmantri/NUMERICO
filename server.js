@@ -6,7 +6,9 @@ r.writeHead(200,{'Content-Type':types[path.extname(f)]||'text/plain'});r.end(d)}
 const wss=new WebSocketServer({server:srv}),rooms={};let waiting=null;
 const send=(w,o)=>w&&w.readyState===1&&w.send(JSON.stringify(o));
 const code=()=>{let c;do c=Math.random().toString(36).slice(2,6).toUpperCase();while(rooms[c]);return c};
-const push=r=>r.p.forEach((w,i)=>send(w,{t:'state',s:r.s,you:i,code:r.code}));
+// each player only receives their own goals until the game is over; the tile bag order is never sent
+const hide=(s,i)=>s.over?{...s,bag:[]}:{...s,bag:[],goals:s.goals.map((g,x)=>x===i?g:null)};
+const push=r=>r.p.forEach((w,i)=>send(w,{t:'state',s:hide(r.s,i),you:i,code:r.code}));
 const start=r=>{r.s=E.newGame();push(r)};
 function leave(ws){if(waiting===ws)waiting=null;const r=ws.room;if(!r)return;ws.room=null;
 r.p.forEach(w=>{if(w!==ws){send(w,{t:'left'});w.room=null}});delete rooms[r.code]}
