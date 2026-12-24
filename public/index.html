@@ -28,7 +28,15 @@ button.g{cursor:pointer}.g small{color:var(--mut)}
 .err{color:#c0392b;font-weight:700}
 .boards{display:grid;gap:12px}
 @media (min-width:760px){.boards{grid-template-columns:1fr 1fr}main{max-width:1040px}}
+.help{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);font:700 18px "Trebuchet MS",Verdana,sans-serif;cursor:pointer;z-index:5}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.ov .card{max-width:460px;width:100%;max-height:88vh;overflow:auto;margin:0}
+.ov svg{display:block;margin:8px auto;max-width:240px;width:100%}
+.dots{text-align:center;color:var(--mut);letter-spacing:4px}.dots b{color:var(--acc)}
+.nav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px}
+.lnk{background:none;border:0;color:var(--mut);cursor:pointer;text-decoration:underline;padding:6px}
 </style></head><body><main><h1>Numerico</h1><p class="mut">A tile-laying maths game. Play a friend or a stranger online.</p><div id="app"></div></main>
+<button class="help" id="hb" data-t="open" aria-label="How to play">?</button><div id="tut"></div>
 <script src="engine.js"></script>
 <script>
 const {C,T,K,ALL,BORDER,POS,GOALS}=Engine;
@@ -74,5 +82,25 @@ else if('sw' in d){const i=+d.sw;send({t:'move',m:{type:'swap',a:i,b:(i+1)%3}})}
 else if('id' in d){if(S.turn==you&&d.z=='hand'&&S.phase=='place')sel=+d.id;else if(S.turn==you&&d.z=='market'&&S.phase=='take')send({t:'move',m:{type:'take',tile:+d.id}})}
 else if('k' in d){if(sel!=null&&S.turn==you&&S.phase=='place'){send({t:'move',m:{type:'place',tile:sel,cell:d.k}})}}
 render()});
+/* ===== Tutorial and help ===== */
+const hx=(x,y,f,t,tc)=>{const p=[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-30);return(x+15*Math.cos(a)).toFixed(1)+','+(y+15*Math.sin(a)).toFixed(1)}).join(' ');
+return`<polygon points="${p}" fill="${f}" stroke="var(--line)"/>`+(t?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${tc||'#1d2330'}" font-family="Trebuchet MS,Verdana,sans-serif">${t}</text>`:'')};
+const vPat=`<svg viewBox="0 0 140 40">${hx(40,20,C[2])+hx(66,20,C[2])+hx(92,20,C[2])}</svg><p class="mut c">Three touching green hexes = 10 points</p>`;
+const vGoal=`<svg viewBox="0 0 120 100">${hx(60,50,'#6a3fe0','A','#fff')+[[34,50,2,2],[86,50,3,0],[47,27.5,5,1],[73,27.5,7,3],[47,72.5,11,0],[73,72.5,13,1]].map(([x,y,n,c])=>hx(x,y,C[c],n)).join('')}</svg><p class="mut c">A Prime goal on spot A: all six surrounding numbers are prime</p>`;
+const STEPS=[
+['Welcome to Numerico','Fill your hexagon board with number tiles. You score points for patterns and for secret goals. The player with the most points wins.',''],
+['Your turn','<b>1.</b> Tap a tile in your hand.<br><b>2.</b> Tap a free hex on your board to place it.<br><b>3.</b> Take one tile from the market to refill your hand.<br>The game ends when both boards are full.',''],
+['Colours and number types','Every tile has a colour and a number type. They are separate, so any colour can have any type.'+TYPEINFO.map(([n,d])=>`<p class="mut"><b>${n}:</b> ${d}</p>`).join(''),''],
+['Patterns','Three touching hexes of the same <b>colour</b> score 10 points. Three touching hexes of the same <b>number type</b> score 15. Six in a group score double. The printed edge hexes count too.',vPat],
+['Secret goals','You get three secret goals, tied to the purple spots A, B and C on your board. Surround a purple spot with six tiles that all fit its goal to score 30. Only the number part counts, so √18 is 18, −5 is 5, and decimals round to the nearest whole number. Tap a goal to swap its spot.',vGoal],
+['Winning','Most points wins. In a tie, the player with more number patterns wins, then the player with more goals. Tap the ? button any time to see this again.','']];
+function tut(i){const last=i==STEPS.length-1,[h,b,v]=STEPS[i];
+document.getElementById('tut').innerHTML=`<div class="ov" data-t="close"><div class="card" role="dialog"><div class="dots">${STEPS.map((_,j)=>j==i?'<b>●</b>':'○').join('')}</div><h2>${h}</h2><div>${b}</div>${v}
+<div class="nav"><button class="lnk" data-t="close">${last?'':'Skip'}</button><span>${i?`<button class="lnk" data-t="${i-1}">Back</button> `:''}<button class="btn" data-t="${last?'close':i+1}">${last?'Got it':'Next'}</button></span></div></div></div>`}
+function closeTut(){document.getElementById('tut').innerHTML='';try{localStorage.setItem('nm_seen','1')}catch(e){}}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-t]');if(!el)return;if(el.classList.contains('ov')&&e.target!==el)return;
+const t=el.dataset.t;if(t=='open')tut(0);else if(t=='close')closeTut();else tut(+t)});
+let seen=null;try{seen=localStorage.getItem('nm_seen')}catch(e){}
+if(!seen)tut(0);
 render();
 </script></body></html>
