@@ -1,6 +1,23 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws'),E=require('./public/engine.js');
+
+/* ===== Private play counter. Visible only at /stats?key=ADMIN_KEY ===== */
+const MIN_PLAY=+process.env.MIN_PLAY_MS||300000; // a game counts as played after this long (default 5 minutes)
+const crypto=require('crypto'),RURL=process.env.UPSTASH_REDIS_REST_URL,RTOK=process.env.UPSTASH_REDIS_REST_TOKEN,ADMIN=process.env.ADMIN_KEY,mem={};
+const redis=cmds=>fetch(RURL+'/pipeline',{method:'POST',headers:{Authorization:'Bearer '+RTOK},body:JSON.stringify(cmds)}).then(r=>r.json());
+function track(ev,mode){const day=new Date().toISOString().slice(0,10),f=[ev,'d:'+day+':'+ev];if(mode)f.push(mode);
+f.forEach(k=>mem[k]=(mem[k]||0)+1);console.log('STAT',ev,mode||'');
+if(RURL&&RTOK)redis(f.map(k=>['HINCRBY','numerico:stats',k,1])).catch(e=>console.error('stats error',e.message))}
+const same=(a,b)=>{const h=x=>crypto.createHash('sha256').update(String(x)).digest();return crypto.timingSafeEqual(h(a),h(b))};
+let pc={n:null,t:0}; // cached public total, refreshed at most once a minute
+async function played(){if(!RURL||!RTOK)return null;if(Date.now()-pc.t<60000)return pc.n;
+try{const [{result}]=await redis([['HGET','numerico:stats','played']]);pc={n:+result||0,t:Date.now()}}catch(e){pc.t=Date.now()-30000}return pc.n}
+async function statsPage(r){let d=mem,src='Counted since the server last started. Without a database, counts reset when the server sleeps or restarts.';
+if(RURL&&RTOK){try{const [{result}]=await redis([['HGETALL','numerico:stats']]);d={};for(let i=0;i<result.length;i+=2)d[result[i]]=+result[i+1];src='Saved in your database.'}catch(e){src='Database error, so this shows the current server session only.'}}
+const g=k=>d[k]||0,days=[...new Set(Object.keys(d).filter(k=>k.startsWith('d:')).map(k=>k.split(':')[1]))].sort().reverse().slice(0,14);
+r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'});
+r.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stats</title><body style="font:16px system-ui;max-width:480px;margin:20px auto;padding:0 14px"><h2>Numerico stats</h2><p>Games started: <b>${g('started')}</b><br>Played 5+ minutes: <b>${g('played')}</b><br>Games finished: <b>${g('completed')}</b><br>Quick match: ${g('quick')}, private: ${g('private')}</p><table cellpadding="6"><tr><th align="left">Day (UTC)<th>Started<th>Played 5+ min<th>Finished</tr>${days.map(x=>`<tr><td>${x}<td align="center">${g('d:'+x+':started')}<td align="center">${g('d:'+x+':played')}<td align="center">${g('d:'+x+':completed')}</tr>`).join('')}</table><p style="color:#666">${src}</p></body>`)}
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8'};
-const srv=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';
+const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');if(u.pathname==='/api/played')return played().then(n=>{r.writeHead(200,{'Content-Type':'application/json','Cache-Control':'public, max-age=60'});r.end(JSON.stringify({n}))});if(u.pathname==='/stats'){if(!ADMIN||!same(u.searchParams.get('key')||'',ADMIN)){r.writeHead(404);return r.end('Not found')}return statsPage(r)}let f=q.url.split('?')[0];if(f==='/')f='/index.html';
 fs.readFile(path.join(__dirname,'public',path.normalize(f)),(e,d)=>{if(e){r.writeHead(404);return r.end('Not found')}
 r.writeHead(200,{'Content-Type':types[path.extname(f)]||'text/plain'});r.end(d)})});
 const wss=new WebSocketServer({server:srv}),rooms={};let waiting=null;
@@ -9,7 +26,9 @@ const code=()=>{let c;do c=Math.random().toString(36).slice(2,6).toUpperCase();w
 // each player only receives their own goals until the game is over; the tile bag order is never sent
 const hide=(s,i)=>s.over?{...s,bag:[]}:{...s,bag:[],goals:s.goals.map((g,x)=>x===i?g:null)};
 const push=r=>r.p.forEach((w,i)=>send(w,{t:'state',s:hide(r.s,i),you:i,code:r.code}));
-const start=r=>{r.s=E.newGame();push(r)};
+const start=(r,mode)=>{r.mode=mode||r.mode;r.s=E.newGame();r.counted=false;r.played=false;const gid=r.gid=(r.gid||0)+1;track('started',r.mode);
+// counts once if this same game is still running after MIN_PLAY, finished or not
+setTimeout(()=>{if(rooms[r.code]===r&&r.gid===gid&&!r.played){r.played=true;track('played')}},MIN_PLAY);push(r)};
 function leave(ws){if(waiting===ws)waiting=null;const r=ws.room;if(!r)return;ws.room=null;
 r.p.forEach(w=>{if(w!==ws){send(w,{t:'left'});w.room=null}});delete rooms[r.code]}
 wss.on('connection',ws=>{
@@ -17,11 +36,11 @@ ws.on('message',raw=>{let m;try{m=JSON.parse(raw)}catch{return}
 if(m.t==='create'){leave(ws);const c=code();rooms[c]={code:c,p:[ws],s:null};ws.room=rooms[c];send(ws,{t:'wait',code:c})}
 else if(m.t==='join'){const r=rooms[String(m.code||'').trim().toUpperCase()];
 if(!r||r.p.length>1||r.p.includes(ws))return send(ws,{t:'err',msg:'Game not found, or it already has two players.'});
-leave(ws);r.p.push(ws);ws.room=r;start(r)}
-else if(m.t==='quick'){leave(ws);if(waiting&&waiting!==ws&&waiting.readyState===1){const c=code(),r=rooms[c]={code:c,p:[waiting,ws],s:null};waiting.room=ws.room=r;waiting=null;start(r)}
+leave(ws);r.p.push(ws);ws.room=r;start(r,'private')}
+else if(m.t==='quick'){leave(ws);if(waiting&&waiting!==ws&&waiting.readyState===1){const c=code(),r=rooms[c]={code:c,p:[waiting,ws],s:null};waiting.room=ws.room=r;waiting=null;start(r,'quick')}
 else{waiting=ws;send(ws,{t:'wait',code:null})}}
 else if(m.t==='move'&&ws.room&&ws.room.s){const r=ws.room,n=E.move(r.s,m.m,r.p.indexOf(ws));
-if(n){r.s=n;push(r)}else send(ws,{t:'err',msg:'That move isn’t allowed.'})}
+if(n){r.s=n;if(n.over&&!r.counted){r.counted=true;track('completed')}push(r)}else send(ws,{t:'err',msg:'That move isn’t allowed.'})}
 else if(m.t==='again'&&ws.room&&ws.room.s&&ws.room.s.over&&ws.room.p.length===2)start(ws.room)});
 ws.on('close',()=>leave(ws))});
 setInterval(()=>wss.clients.forEach(w=>w.ping()),25000); // keeps connections alive behind hosting proxies

@@ -41,7 +41,8 @@ button.g{cursor:pointer}.g small{color:var(--mut)}
 <script>
 const {C,T,K,ALL,BORDER,POS,GOALS}=Engine;
 const TYPEINFO=[['Whole','Counting numbers with no fractions, like 7, 42 or 100.'],['Irrational','Can’t be written as a fraction. Shown as roots, like √18.'],['Negative','Numbers below zero, like −5.'],['Decimal','A whole part and a fraction part, like 3.14. Goals round it to the nearest whole number.']];
-let ws=null,S=null,you=0,view=0,sel=null,info='',code=null;
+let ws=null,S=null,you=0,view=0,sel=null,info='',code=null,played=null;
+fetch('/api/played').then(r=>r.json()).then(d=>{played=d.n;if(!S)render()}).catch(()=>{});
 function connect(cb){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host);ws.onopen=cb;
 ws.onmessage=e=>{const m=JSON.parse(e.data);
 if(m.t=='wait'){code=m.code;info=m.code?'Share this code with your opponent: '+m.code+'. Waiting for them to join…':'Looking for an opponent…'}
@@ -60,7 +61,7 @@ h+=`<g data-k="${k}" class="${cls}"><polygon points="${pts}" fill="${fill}" stro
 return`<svg viewBox="-155 -140 310 280" class="bd ${sel!=null&&mine?'go':''}">${h}</svg>`}
 const tile=(t,z)=>`<button class="tile ${sel==t.id&&z=='hand'?'sel':''}" data-id="${t.id}" data-z="${z}" style="background:${C[t.c]}">${t.l}<small>${T[t.t]}</small></button>`;
 const types=()=>`<div class="card"><b>Number types</b>${TYPEINFO.map(([n,d])=>`<p class="mut"><b>${n}:</b> ${d}</p>`).join('')}</div>`;
-function lobby(){return`<div class="card"><h2>Play online</h2><button class="btn" data-a="quick">Quick match</button><p class="mut">Get paired with the next player who is looking for a game.</p></div>
+function lobby(){return`${played>0?`<p class="mut c"><b>${played.toLocaleString()}</b> game${played==1?'':'s'} played so far</p>`:''}<div class="card"><h2>Play online</h2><button class="btn" data-a="quick">Quick match</button><p class="mut">Get paired with the next player who is looking for a game.</p></div>
 <div class="card"><h2>Play a friend</h2><button class="btn" data-a="create">Create a game</button><p class="mut">You get a 4-letter code to send to your friend.</p>
 <input id="cd" maxlength="4" placeholder="CODE" autocomplete="off"> <button class="btn" data-a="join">Join</button></div>${info?`<p class="${info.includes('code')||info.includes('Looking')?'mut':'err'}">${info}</p>`:''}${types()}`}
 function game(){const sc=Engine.score(S,you),op=Engine.score(S,1-you),yt=S.turn==you&&!S.over;let h='';
