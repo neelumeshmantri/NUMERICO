@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Numerico</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f1ea;--fg:#1d2330;--card:#fff;--mut:#667085;--line:#d6d2c6;--acc:#5b2fd6}
@@ -35,7 +37,67 @@ button.g{cursor:pointer}.g small{color:var(--mut)}
 .dots{text-align:center;color:var(--mut);letter-spacing:4px}.dots b{color:var(--acc)}
 .nav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px}
 .lnk{background:none;border:0;color:var(--mut);cursor:pointer;text-decoration:underline;padding:6px}
-</style></head><body><main><h1>Numerico</h1><p class="mut">A tile-laying maths game. Play a friend or a stranger online.</p><div id="app"></div></main>
+
+#story{margin:56px 0 28px;border-top:1px solid var(--line);padding-top:30px}#story[hidden]{display:none}
+#story h2.sh{font:400 30px/1.2 Georgia,"Times New Roman",serif;margin:0 0 10px}
+#story p{font-size:17px;line-height:1.65;max-width:35em;margin:0 0 12px}
+.tag{font:600 11px "Trebuchet MS",Verdana,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.chap{display:grid;gap:18px;margin:44px 0}
+.pf{background:#fff;padding:7px;box-shadow:0 1px 2px rgba(0,0,0,.2),0 10px 22px rgba(0,0,0,.09);transform:rotate(-.6deg)}
+.pf img{display:block;width:100%;height:auto}
+figure{margin:0}figure:nth-child(even) .pf{transform:rotate(.7deg)}
+figcaption{font:italic 13px/1.4 Georgia,serif;color:var(--mut);margin:9px 2px 0}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.fb{columns:1;column-gap:40px;margin-top:20px}
+blockquote{margin:0 0 26px;padding-left:16px;border-left:2px solid var(--line);font:italic 18px/1.55 Georgia,serif;break-inside:avoid}
+cite{display:block;margin-top:8px;font:normal 600 11px "Trebuchet MS",Verdana,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.notes{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin-top:10px}.notes figure{flex:1 1 240px}
+@media (min-width:760px){.chap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px;align-items:center}.chap.flip>.txt{order:2}.fb{columns:2}.wide{max-width:760px;margin:0 auto 6px}}
+</style></head><body><main><h1>Numerico</h1><p class="mut">A tile-laying maths game. Play a friend or a stranger online.</p><div id="app"></div>
+<section id="story">
+<h2 class="sh">The making of Numerico</h2>
+<p>Numerico is a 2–4 player educational game about tile-laying strategy, designed by Neel Umesh Mantri. Here are some notes from the workbench.</p>
+<figure class="wide" style="margin-top:22px"><div class="pf"><img src="img/board.jpg" alt="The finished Numerico board on a blue table, surrounded by coloured hexagonal number tiles, cards and the rulebook" loading="lazy"></div><figcaption>The physical game: a hexagon board, 148 tiles, position cards and goal cards.</figcaption></figure>
+
+<div class="chap"><div class="txt"><p class="tag">Where it started</p>
+<p>It all started when I was playing Calico at a board game party. My best friend told me, “I wish math were as fun as playing this game.”</p>
+<p>So I decided to make math fun. I began with my own sketches. Triangles tessellated very well, but gave fewer connections with adjoining faces. Then I learnt about Buckminster Fullerene in chemistry, which was a cool design, but you can’t have a 3D board.</p></div>
+<div class="pics"><figure><div class="pf"><img src="img/sketch-triangles.jpg" alt="Pencil sketch of a tessellation of triangles on lined paper" loading="lazy"></div><figcaption>Triangles on paper.</figcaption></figure>
+<figure><div class="pf"><img src="img/sketch-bucky.jpg" alt="Pencil sketch of hexagons and a pentagon, labelled Bucky" loading="lazy"></div><figcaption>The Bucky idea.</figcaption></figure></div></div>
+
+<div class="chap flip"><div class="txt"><p class="tag">On screen</p>
+<p>Next I switched to digital designs in Canva. The first prototype took its inspiration straight from Calico, and it showed: few goal tiles, few types of numbers, a small board and untidy tile placement.</p>
+<p>I asked a local board game cafe owner for feedback. A good game, I learnt, needs a theme or backstory, components, an objective, game play and a game end. The final board uses tessellation to look neat and attractive.</p></div>
+<div class="pics"><figure><div class="pf"><img src="img/prototype-early.jpg" alt="An early digital board prototype with coloured edge hexagons and three goal tiles" loading="lazy"></div><figcaption>An early prototype.</figcaption></figure>
+<figure><div class="pf"><img src="img/board-final.jpg" alt="The final hexagonal board design with a ring of coloured edge tiles and white inner hexagons" loading="lazy"></div><figcaption>The final board.</figcaption></figure></div></div>
+
+<div class="chap"><div class="txt"><p class="tag">The cards</p>
+<p>Position cards assign new goal locations every round, so the game doesn’t become repetitive. Goal cards make play more interesting, and it was surprising how many people don’t know many of these special kinds of numbers.</p></div>
+<div class="pics"><figure><div class="pf"><img src="img/position-card.jpg" alt="A purple position card back and a position card showing the board with three purple goal spots" loading="lazy"></div><figcaption>Position cards.</figcaption></figure>
+<figure><div class="pf"><img src="img/goal-cards.jpg" alt="Goal cards for prime, happy, perfect square, Harshad, triangular and Fibonacci numbers" loading="lazy"></div><figcaption>Goal cards.</figcaption></figure></div></div>
+
+<div class="chap flip"><div class="txt"><p class="tag">In acrylic</p>
+<p>After settling the dimensions, the board and tiles were printed on acrylic sheets by professionals.</p></div>
+<figure><div class="pf"><img src="img/acrylic.jpg" alt="The acrylic board on a desk next to piles of red, green and yellow tiles" loading="lazy"></div><figcaption>Board and tiles, ready to play.</figcaption></figure></div>
+
+<div class="chap"><div class="txt"><p class="tag">Out in the world</p>
+<p>I presented Numerico to the panel at the International Educational Games Competition at Aarhus University in Denmark, and players at the European Conference on Games Based Learning tried it too.</p></div>
+<div class="pics"><figure><div class="pf"><img src="img/presenting.jpg" alt="Neel holding the Numerico box beside a table covered in tiles" loading="lazy"></div><figcaption>With the box.</figcaption></figure>
+<figure><div class="pf"><img src="img/stage.jpg" alt="A lecture hall screen showing the digital Numerico board" loading="lazy"></div><figcaption>On the big screen.</figcaption></figure></div></div>
+
+<h2 class="sh" style="margin-top:54px">What players wrote</h2>
+<p>Handwritten notes from players in the international serious-games community.</p>
+<div class="fb">
+<blockquote>“Clearly stretches your mathematical thinking. Greatness meets outstanding innovation!!”<cite>A player</cite></blockquote>
+<blockquote>“Numerico is engaging, challenging and full of potential!”<cite>André Almo</cite></blockquote>
+<blockquote>“Good game for teaching the basics of math!! Can also include maybe slightly higher math concepts. Overall a brilliant game!!!”<cite>A player</cite></blockquote>
+<blockquote>“Loved the game! I wish I had a math teacher that got me to learn math this way when I was a youngster. It is a great initiative from such a young person to solve a big problem! All the best!!”<cite>Taru</cite></blockquote>
+<blockquote>“Very innovative game! Could help students recognize different number type and try to gain points by different ways! Can try to make a scoreboard to see the highest point around the world! XDD Good job Neel!”<cite>A player</cite></blockquote>
+<blockquote>“Much fun trash-talking the other teams while learning some number theory.”<cite>A player</cite></blockquote>
+</div>
+<div class="notes"><figure><div class="pf"><img src="img/notes-page.jpg" alt="A page of handwritten feedback notes about Numerico" loading="lazy"></div><figcaption>The notes as they were written.</figcaption></figure>
+<figure><div class="pf"><img src="img/note-taru.jpg" alt="A handwritten note from Taru about Numerico" loading="lazy"></div></figure></div>
+</section></main>
 <button class="help" id="hb" data-t="open" aria-label="How to play">?</button><div id="tut"></div>
 <script src="engine.js"></script>
 <script>
@@ -74,7 +136,7 @@ h=`<h2>${yt?(S.phase=='place'?'Your turn: place a tile on a free hex':'Now take 
 <h3>Market</h3><div class="row ${yt&&S.phase=='take'?'':'dim'}">${S.market.map(t=>tile(t,'market')).join('')}</div>
 <h3>Your secret goals</h3><p class="mut">Tap a goal to swap its spot with the next one.</p>`+
 S.goals[you].map((g,i)=>`<button class="g" data-sw="${i}"><b>${'ABC'[i]}</b> ${GOALS[g].n}<br><small>${GOALS[g].d}</small></button>`).join('')+types();return h}
-function render(){document.getElementById('app').innerHTML=S?game():lobby()}
+function render(){document.getElementById('app').innerHTML=S?game():lobby();document.getElementById('story').hidden=!!S}
 document.getElementById('app').addEventListener('click',e=>{const el=e.target.closest('[data-k],[data-id],[data-sw],[data-view],[data-a]');if(!el)return;const d=el.dataset,mv=m=>send({t:'move',m});
 if(d.a=='quick')send({t:'quick'});else if(d.a=='create')send({t:'create'});
 else if(d.a=='join')send({t:'join',code:document.getElementById('cd').value});

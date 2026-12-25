@@ -16,10 +16,10 @@ if(RURL&&RTOK){try{const [{result}]=await redis([['HGETALL','numerico:stats']]);
 const g=k=>d[k]||0,days=[...new Set(Object.keys(d).filter(k=>k.startsWith('d:')).map(k=>k.split(':')[1]))].sort().reverse().slice(0,14);
 r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'});
 r.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stats</title><body style="font:16px system-ui;max-width:480px;margin:20px auto;padding:0 14px"><h2>Numerico stats</h2><p>Games started: <b>${g('started')}</b><br>Played 5+ minutes: <b>${g('played')}</b><br>Games finished: <b>${g('completed')}</b><br>Quick match: ${g('quick')}, private: ${g('private')}</p><table cellpadding="6"><tr><th align="left">Day (UTC)<th>Started<th>Played 5+ min<th>Finished</tr>${days.map(x=>`<tr><td>${x}<td align="center">${g('d:'+x+':started')}<td align="center">${g('d:'+x+':played')}<td align="center">${g('d:'+x+':completed')}</tr>`).join('')}</table><p style="color:#666">${src}</p></body>`)}
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg'};
 const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');if(u.pathname==='/api/played')return played().then(n=>{r.writeHead(200,{'Content-Type':'application/json','Cache-Control':'public, max-age=60'});r.end(JSON.stringify({n}))});if(u.pathname==='/stats'){if(!ADMIN||!same(u.searchParams.get('key')||'',ADMIN)){r.writeHead(404);return r.end('Not found')}return statsPage(r)}let f=q.url.split('?')[0];if(f==='/')f='/index.html';
 fs.readFile(path.join(__dirname,'public',path.normalize(f)),(e,d)=>{if(e){r.writeHead(404);return r.end('Not found')}
-r.writeHead(200,{'Content-Type':types[path.extname(f)]||'text/plain'});r.end(d)})});
+r.writeHead(200,{'Content-Type':types[path.extname(f)]||'text/plain','Cache-Control':/\.(jpg|png)$/.test(f)?'public, max-age=86400':'no-cache'});r.end(d)})});
 const wss=new WebSocketServer({server:srv}),rooms={};let waiting=null;
 const send=(w,o)=>w&&w.readyState===1&&w.send(JSON.stringify(o));
 const code=()=>{let c;do c=Math.random().toString(36).slice(2,6).toUpperCase();while(rooms[c]);return c};
