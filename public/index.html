@@ -84,9 +84,26 @@ cite{display:block;margin-top:8px;font:normal 600 11px "Trebuchet MS",Verdana,sa
 .play{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.mine{order:1}.play .hm{order:2;margin-top:0}.opp{order:3}.play h3{margin:6px 0;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
 @media (min-width:760px){.play{grid-template-columns:1fr 1fr}.opp{order:2}.play .hm{order:3;grid-column:1/-1}}
 h1+p{padding-right:112px}
-</style></head><body><main><h1>Numerico</h1><p class="mut">A tile-laying maths game. Play a friend or a stranger online.</p><div id="app"></div>
-<section id="story">
-<h2 class="sh">The making of Numerico</h2>
+
+.vh{position:absolute;left:-9999px}.logo{display:block;margin:18px auto 4px;width:min(250px,70%);height:auto}.logo.sm{width:118px;margin:6px 0 0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo{background:#fff;border-radius:22px;padding:10px 16px}}:root[data-theme="dark"] .logo{background:#fff;border-radius:22px;padding:10px 16px}
+.lobby{max-width:640px;margin:0 auto;text-align:center}.lobby .card{text-align:center;display:flex;flex-direction:column;align-items:center;margin:0}.lobby .card .btn{margin-top:auto}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:18px 0}.lobby input{text-align:center}.lobby h2{margin-top:4px}
+.bub{position:relative;display:inline-flex;align-items:center;gap:12px;padding:16px 26px 16px 18px;border:0;border-radius:999px;cursor:pointer;font:800 18px "Trebuchet MS",Verdana,sans-serif;color:#1b2540;background:linear-gradient(180deg,#ffe58a 0%,#ffc83a 55%,#ff9f2e 100%);box-shadow:0 6px 0 #d97a12,0 16px 26px rgba(217,122,18,.35),inset 0 3px 0 rgba(255,255,255,.7);animation:bob 3.2s ease-in-out infinite;transition:transform .15s,box-shadow .15s}
+.bub::before{content:"";position:absolute;left:30px;top:7px;width:30%;height:9px;border-radius:9px;background:rgba(255,255,255,.6)}
+.bub::after{content:"";position:absolute;right:16px;top:8px;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.8)}
+.bub:hover{animation:none;transform:scale(1.06) rotate(-1deg)}.bub:active{animation:none;transform:translateY(5px);box-shadow:0 1px 0 #d97a12,0 6px 12px rgba(217,122,18,.3),inset 0 3px 0 rgba(255,255,255,.7)}
+.bub:focus-visible{outline:3px solid var(--acc);outline-offset:4px}.bub[aria-expanded="true"]{animation:none}
+.bx{width:36px;height:36px;display:inline-block;background:conic-gradient(#e5483b,#f2c230,#8fd14f,#3cc9d6,#e5483b);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.chev{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}.bub[aria-expanded="true"] .chev{transform:rotate(180deg)}
+@keyframes bob{50%{transform:translateY(-6px)}}#sbody:not([hidden]){animation:rev .5s ease}@keyframes rev{from{opacity:0;transform:translateY(14px)}}
+#story .c{text-align:center}#story .sub{margin:14px auto 0;text-align:center}#sbody{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.bub,#sbody{animation:none!important}}
+.lobby .card p{margin:0 0 12px}.lobby .card .btn{margin-top:auto}
+@media (max-width:480px){.bub{font-size:15px;gap:8px;padding:13px 18px 13px 14px}.bx{width:28px;height:28px}.bub::before{left:24px}}
+</style></head><body><main><h1 class="vh">Numerico</h1><img id="logo" class="logo" src="/logo.png" alt="Numerico" width="320" height="284"><div id="app"></div>
+<section id="story"><div class="c"><button class="bub" id="sb" aria-expanded="false" aria-controls="sbody"><span class="bx" aria-hidden="true"></span><span class="bl">See how Numerico was made</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><p class="mut sub">Sketches, prototypes and what players wrote</p></div>
+<div id="sbody" hidden>
 <p>Numerico is a 2–4 player educational game about tile-laying strategy, designed by Neel Umesh Mantri. Here are some notes from the workbench.</p>
 <figure class="wide" style="margin-top:22px"><div class="pf"><img src="img/board.jpg" alt="The finished Numerico board on a blue table, surrounded by coloured hexagonal number tiles, cards and the rulebook" loading="lazy"></div><figcaption>The physical game: a hexagon board, 148 tiles, position cards and goal cards.</figcaption></figure>
 
@@ -128,7 +145,7 @@ h1+p{padding-right:112px}
 </div>
 <div class="notes"><figure><div class="pf"><img src="img/notes-page.jpg" alt="A page of handwritten feedback notes about Numerico" loading="lazy"></div><figcaption>The notes as they were written.</figcaption></figure>
 <figure><div class="pf"><img src="img/note-taru.jpg" alt="A handwritten note from Taru about Numerico" loading="lazy"></div></figure></div>
-</section></main>
+</div></section></main>
 <button class="theme" data-t="theme" aria-label="Switch between light and dark mode" title="Light / dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="help" data-t="open" aria-label="Learn to play" title="Learn to play">?</button><div id="tut"></div>
 <script src="engine.js"></script>
 <script>
@@ -164,9 +181,12 @@ return`<svg viewBox="-155 -140 310 280" class="bd ${sel!=null&&mine?'go':''}">${
 const tile=(t,z)=>{const yt=S.turn==you&&!S.over,pu=yt&&((z=='hand'&&S.phase=='place'&&sel==null)||(z=='market'&&S.phase=='take'));
 return`<button class="tile ${sel==t.id&&z=='hand'?'sel':''} ${pu?'pulse':''} ${HT==t.id?'hinttile':''}" data-id="${t.id}" data-z="${z}" style="background:${C[t.c]}" title="${T[t.t]}: ${TYPEINFO[t.t][1]}">${t.l}<small>${T[t.t]}</small></button>`};
 const types=()=>`<div class="card"><b>Number types</b>${TYPEINFO.map(([n,d])=>`<p class="mut"><b>${n}:</b> ${d}</p>`).join('')}</div>`;
-function lobby(){return`<p><button class="sec" data-t="open">Learn to play</button></p>${played>0?`<p class="mut c"><b>${played.toLocaleString()}</b> game${played==1?'':'s'} played so far</p>`:''}<div class="card"><h2>Play online</h2><button class="btn" data-a="quick">Quick match</button><p class="mut">Get paired with the next player who is looking for a game.</p></div>
-<div class="card"><h2>Play a friend</h2><button class="btn" data-a="create">Create a game</button><p class="mut">You get a 4-letter code to send to your friend.</p>
-<input id="cd" maxlength="4" placeholder="CODE" autocomplete="off"> <button class="btn" data-a="join">Join</button></div>${info?`<p class="${info.includes('code')||info.includes('Looking')||info.includes('econnect')?'mut':'err'}">${info}</p>`:''}${types()}`}
+const fmtT=n=>{const h=Math.floor(n/60),m=n%60;return[h?`${h.toLocaleString()} hour${h==1?'':'s'}`:'',m?`${m} minute${m==1?'':'s'}`:''].filter(Boolean).join(' ')};
+function lobby(){const inf=info?`<p class="${info.includes('code')||info.includes('Looking')||info.includes('econnect')?'mut':'err'}">${info}</p>`:'';
+return`<div class="lobby"><p class="mut">A tile-laying maths game. Play a friend or a stranger online.</p>${played>0?`<p class="mut"><b>${fmtT(played)}</b> played so far</p>`:''}
+<div class="duo"><div class="card"><h2>Play online</h2><p class="mut">Get paired with the next player who is looking for a game.</p><button class="btn" data-a="quick">Quick match</button></div>
+<div class="card"><h2>Play a friend</h2><p class="mut">Create a game and send your friend the 4-letter code.</p><button class="btn" data-a="create">Create a game</button><p class="mut" style="margin:14px 0 6px">or enter a code to join</p><div><input id="cd" maxlength="4" placeholder="CODE" autocomplete="off"> <button class="btn" data-a="join">Join</button></div></div></div>
+${inf}<p><button class="sec" data-t="open">Learn to play</button></p></div>`}
 function game(){const yt=S.turn==you&&!S.over;let h='';
 if(S.over){const r=[0,1].map(i=>Engine.score(S,i)),w=r[0].total!=r[1].total?(r[0].total>r[1].total?0:1):r[0].num!=r[1].num?(r[0].num>r[1].num?0:1):r[0].gl!=r[1].gl?(r[0].gl>r[1].gl?0:1):-1;
 h=`<h2>${w<0?'A tie, so victory is shared!':w==you?'You win!':'Your opponent wins'}</h2><div class="boards">`+[you,1-you].map(i=>`<div><div class="card"><b>${i==you?'You':'Opponent'}: ${r[i].total} points</b><br>Colour patterns ${r[i].col} × 10, number patterns ${r[i].num} × 15, goals ${r[i].gl} × 30<br><small class="mut">Goals: ${S.goals[i].map(g=>GOALS[g].n).join(', ')}</small></div>${board(i)}</div>`).join('')+`</div><p><button class="btn" data-a="again">Play again</button> <button class="danger" data-a="leave">Leave</button></p>`;return h}
@@ -177,7 +197,7 @@ h=`<p class="say">${say}</p>${info?`<p class="err">${info}</p>`:''}${oppOff?'<p 
 <div class="hm"><div><h3>Your hand</h3><div class="row">${S.hands[you].map(t=>tile(t,'hand')).join('')}</div></div>
 <div><h3>Market</h3><div class="row ${yt&&S.phase=='take'?'':'dim'}">${S.market.map(t=>tile(t,'market')).join('')}</div></div></div></div>
 <div class="bar"><button class="btn" data-a="hint">Hint</button><button class="sec" data-a="goals">My goals</button><button class="danger" data-a="leave">Leave game</button></div>`;return h}
-function render(){document.getElementById('app').innerHTML=S?game():lobby();document.getElementById('story').hidden=!!S;tip.style.display='none';if(pnl=='goals'&&S&&!S.over)goalsPanel()}
+function render(){document.getElementById('app').innerHTML=S?game():lobby();document.getElementById('story').hidden=!!S;tip.style.display='none';document.getElementById('logo').className=S?'logo sm':'logo';if(pnl=='goals'&&S&&!S.over)goalsPanel()}
 document.getElementById('app').addEventListener('click',e=>{const el=e.target.closest('[data-gi],[data-k],[data-id],[data-sw],[data-view],[data-a]');if(!el)return;const d=el.dataset,mv=m=>send({t:'move',m});
 if('gi' in d){showTip(el);clearTimeout(tt);tt=setTimeout(()=>tip.style.display='none',4500);return}
 if(d.a=='hint'){hintOn=true;const q=Engine.hint(S,you);if(q&&S.phase=='place')sel=q.tile}
@@ -230,6 +250,8 @@ document.addEventListener('mouseout',e=>{if(e.target.closest('[data-gi]'))tip.st
 document.addEventListener('click',e=>{const el=e.target.closest('[data-t],[data-sw]');if(!el)return;if(el.classList.contains('ov')&&e.target!==el)return;
 if(el.dataset.sw!==undefined){send({t:'move',m:{type:'swap',a:+el.dataset.sw,b:(+el.dataset.sw+1)%3}});return}
 const t=el.dataset.t;if(t=='open')learn(S&&!S.over?1:0);else if(t=='theme')toggleTheme();else if(t=='close')closeTut();else learn(+t)});
+const sb=document.getElementById('sb'),sbody=document.getElementById('sbody');
+sb.addEventListener('click',()=>{const o=sb.getAttribute('aria-expanded')!='true';sb.setAttribute('aria-expanded',o);sbody.hidden=!o;sb.querySelector('.bl').textContent=o?'Close the story':'See how Numerico was made';if(o)setTimeout(()=>sbody.scrollIntoView({behavior:'smooth',block:'start'}),60)});
 let seen=null;try{seen=localStorage.getItem('nm_seen2')}catch(e){}
 if(!seen)learn(0);
 if(getSess()){info='Reconnecting to your game…';connect()}

@@ -1,21 +1,23 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws'),E=require('./public/engine.js');
 
 /* ===== Private play counter. Visible only at /stats?key=ADMIN_KEY ===== */
+const TICK=+process.env.TICK_MS||60000,IDLE=+process.env.IDLE_MS||180000; // minutes only count while a game is active: both players connected and a move made in the last 3 minutes
 const MIN_PLAY=+process.env.MIN_PLAY_MS||300000; // a game counts as played after this long (default 5 minutes)
 const crypto=require('crypto'),RURL=process.env.UPSTASH_REDIS_REST_URL,RTOK=process.env.UPSTASH_REDIS_REST_TOKEN,ADMIN=process.env.ADMIN_KEY,mem={};
 const redis=cmds=>fetch(RURL+'/pipeline',{method:'POST',headers:{Authorization:'Bearer '+RTOK},body:JSON.stringify(cmds)}).then(r=>r.json());
-function track(ev,mode){const day=new Date().toISOString().slice(0,10),f=[ev,'d:'+day+':'+ev];if(mode)f.push(mode);
-f.forEach(k=>mem[k]=(mem[k]||0)+1);console.log('STAT',ev,mode||'');
-if(RURL&&RTOK)redis(f.map(k=>['HINCRBY','numerico:stats',k,1])).catch(e=>console.error('stats error',e.message))}
+function track(ev,mode,by=1){const day=new Date().toISOString().slice(0,10),f=[ev,'d:'+day+':'+ev];if(mode)f.push(mode);
+f.forEach(k=>mem[k]=(mem[k]||0)+by);if(ev!=='minutes')console.log('STAT',ev,mode||'');
+if(RURL&&RTOK)redis(f.map(k=>['HINCRBY','numerico:stats',k,by])).catch(e=>console.error('stats error',e.message))}
 const same=(a,b)=>{const h=x=>crypto.createHash('sha256').update(String(x)).digest();return crypto.timingSafeEqual(h(a),h(b))};
+const BASE_MIN=60; // the public total starts at 1 hour
 let pc={n:null,t:0}; // cached public total, refreshed at most once a minute
 async function played(){if(!RURL||!RTOK)return null;if(Date.now()-pc.t<60000)return pc.n;
-try{const [{result}]=await redis([['HGET','numerico:stats','played']]);pc={n:+result||0,t:Date.now()}}catch(e){pc.t=Date.now()-30000}return pc.n}
+try{const [{result}]=await redis([['HGET','numerico:stats','minutes']]);pc={n:(+result||0)+BASE_MIN,t:Date.now()}}catch(e){pc.t=Date.now()-30000}return pc.n}
 async function statsPage(r){let d=mem,src='Counted since the server last started. Without a database, counts reset when the server sleeps or restarts.';
 if(RURL&&RTOK){try{const [{result}]=await redis([['HGETALL','numerico:stats']]);d={};for(let i=0;i<result.length;i+=2)d[result[i]]=+result[i+1];src='Saved in your database.'}catch(e){src='Database error, so this shows the current server session only.'}}
 const g=k=>d[k]||0,days=[...new Set(Object.keys(d).filter(k=>k.startsWith('d:')).map(k=>k.split(':')[1]))].sort().reverse().slice(0,14);
 r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'});
-r.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stats</title><body style="font:16px system-ui;max-width:480px;margin:20px auto;padding:0 14px"><h2>Numerico stats</h2><p>Games started: <b>${g('started')}</b><br>Played 5+ minutes: <b>${g('played')}</b><br>Games finished: <b>${g('completed')}</b><br>Quick match: ${g('quick')}, private: ${g('private')}</p><table cellpadding="6"><tr><th align="left">Day (UTC)<th>Started<th>Played 5+ min<th>Finished</tr>${days.map(x=>`<tr><td>${x}<td align="center">${g('d:'+x+':started')}<td align="center">${g('d:'+x+':played')}<td align="center">${g('d:'+x+':completed')}</tr>`).join('')}</table><p style="color:#666">${src}</p></body>`)}
+r.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stats</title><body style="font:16px system-ui;max-width:480px;margin:20px auto;padding:0 14px"><h2>Numerico stats</h2><p>Games started: <b>${g('started')}</b><br>Played 5+ minutes: <b>${g('played')}</b><br>Player-minutes: <b>${g('minutes')}</b><br>Games finished: <b>${g('completed')}</b><br>Quick match: ${g('quick')}, private: ${g('private')}</p><table cellpadding="6"><tr><th align="left">Day (UTC)<th>Started<th>Played 5+ min<th>Finished<th>Player-min</tr>${days.map(x=>`<tr><td>${x}<td align="center">${g('d:'+x+':started')}<td align="center">${g('d:'+x+':played')}<td align="center">${g('d:'+x+':completed')}<td align="center">${g('d:'+x+':minutes')}</tr>`).join('')}</table><p style="color:#666">${src}</p><p style="color:#666">Player-minutes count each player separately, so a 20-minute game of two adds 40. The public total adds a 1-hour starting offset to this number.</p></body>`)}
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg'};
 const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');if(u.pathname==='/api/played')return played().then(n=>{r.writeHead(200,{'Content-Type':'application/json','Cache-Control':'public, max-age=60'});r.end(JSON.stringify({n}))});if(u.pathname==='/stats'){if(!ADMIN||!same(u.searchParams.get('key')||'',ADMIN)){r.writeHead(404);return r.end('Not found')}return statsPage(r)}let f=q.url.split('?')[0];if(f==='/')f='/index.html';
 fs.readFile(path.join(__dirname,'public',path.normalize(f)),(e,d)=>{if(e){r.writeHead(404);return r.end('Not found')}
@@ -29,7 +31,7 @@ const tok=()=>crypto.randomBytes(12).toString('hex'); // secret rejoin code for 
 const hide=(s,i)=>s.over?{...s,bag:[]}:{...s,bag:[],goals:s.goals.map((g,x)=>x===i?g:null)};
 const state=(r,i)=>({t:'state',s:hide(r.s,i),you:i,code:r.code,token:r.tok[i]});
 const push=r=>r.p.forEach((w,i)=>send(w,state(r,i)));
-const start=(r,mode)=>{r.mode=mode||r.mode;r.s=E.newGame();r.counted=false;r.played=false;const gid=r.gid=(r.gid||0)+1;track('started',r.mode);
+const start=(r,mode)=>{r.mode=mode||r.mode;r.s=E.newGame();r.counted=false;r.played=false;r.last=Date.now();const gid=r.gid=(r.gid||0)+1;track('started',r.mode);
 // counts once if this same game is still running after MIN_PLAY, finished or not
 setTimeout(()=>{if(rooms[r.code]===r&&r.gid===gid&&!r.played){r.played=true;track('played')}},MIN_PLAY);push(r)};
 function destroy(r,msg,skip){clearTimeout(r.kill);r.p.forEach(w=>{if(w){w.room=null;if(msg&&w!==skip)send(w,msg)}});delete rooms[r.code]}
@@ -48,10 +50,11 @@ const old=r.p[i];if(old&&old!==ws){old.room=null;old.close()} // same player ope
 r.p[i]=ws;ws.room=r;send(ws,state(r,i));send(r.p[1-i],{t:'opp',online:true});if(r.p[0]&&r.p[1])clearTimeout(r.kill)}
 else if(m.t==='leave')leave(ws);
 else if(m.t==='move'&&ws.room&&ws.room.s){const r=ws.room,n=E.move(r.s,m.m,r.p.indexOf(ws));
-if(n){r.s=n;if(n.over&&!r.counted){r.counted=true;track('completed')}push(r)}else send(ws,{t:'err',msg:'That move isn’t allowed.'})}
+if(n){r.s=n;r.last=Date.now();if(n.over&&!r.counted){r.counted=true;track('completed')}push(r)}else send(ws,{t:'err',msg:'That move isn’t allowed.'})}
 else if(m.t==='again'&&ws.room&&ws.room.s&&ws.room.s.over&&ws.room.p[0]&&ws.room.p[1])start(ws.room)});
 ws.on('close',()=>{if(waiting===ws)waiting=null;const r=ws.room;if(!r)return;ws.room=null;const i=r.p.indexOf(ws);if(i<0)return;
 if(!r.s)return destroy(r); // nobody had joined yet, nothing to hold open
 r.p[i]=null;send(r.p[1-i],{t:'opp',online:false});clearTimeout(r.kill);r.kill=setTimeout(()=>destroy(r,{t:'left'}),GRACE)})});
+setInterval(()=>{for(const r of Object.values(rooms))if(r.s&&!r.s.over&&r.p[0]&&r.p[1]&&Date.now()-r.last<IDLE)track('minutes',null,2)},TICK) // +2 per minute: every player's minute counts, so a 20-minute game of two adds 40;
 setInterval(()=>wss.clients.forEach(w=>w.ping()),25000); // keeps connections alive behind hosting proxies
 srv.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('Numerico running on port '+(process.env.PORT||3000)));
