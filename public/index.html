@@ -105,14 +105,23 @@ const {C,T,K,ALL,BORDER,POS,GOALS}=Engine;
 const TYPEINFO=[['Whole','Counting numbers with no fractions, like 7, 42 or 100.'],['Irrational','Can’t be written as a fraction. Shown as roots, like √18.'],['Negative','Numbers below zero, like −5.'],['Decimal','A whole part and a fraction part, like 3.14. Goals round it to the nearest whole number.']];
 let ws=null,S=null,you=0,view=0,sel=null,info='',code=null,played=null;
 fetch('/api/played').then(r=>r.json()).then(d=>{played=d.n;if(!S)render()}).catch(()=>{});
-function connect(cb){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host);ws.onopen=cb;
+const SK='nm_sess';let oppOff=false,retry=0,guard=false;
+const getSess=()=>{try{return JSON.parse(localStorage.getItem(SK)||'null')}catch(e){return null}};
+const setSess=v=>{try{v?localStorage.setItem(SK,JSON.stringify(v)):localStorage.removeItem(SK)}catch(e){}};
+function connect(cb){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host);
+ws.onopen=()=>{retry=0;const s=getSess();if(s)ws.send(JSON.stringify({t:'rejoin',code:s.code,token:s.token}));if(cb)cb()};
 ws.onmessage=e=>{const m=JSON.parse(e.data);
 if(m.t=='wait'){code=m.code;info=m.code?'Share this code with your opponent: '+m.code+'. Waiting for them to join…':'Looking for an opponent…'}
-else if(m.t=='state'){if(!S||(S.over&&!m.s.over))view=m.you;if(!S||S.turn!=m.s.turn||S.phase!=m.s.phase)sel=null;you=m.you;S=m.s;info=''}
-else if(m.t=='err')info=m.msg;else if(m.t=='left'){S=null;info='Your opponent left the game.'}
+else if(m.t=='state'){if(!S||(S.over&&!m.s.over))view=m.you;if(!S||S.turn!=m.s.turn||S.phase!=m.s.phase)sel=null;you=m.you;S=m.s;info='';oppOff=false;if(m.token)setSess({code:m.code,token:m.token});
+if(!guard){guard=true;try{history.pushState({g:1},'')}catch(e){}}}
+else if(m.t=='opp')oppOff=!m.online;
+else if(m.t=='err'){info=m.msg;if(m.code=='gone'){setSess(null);S=null}}
+else if(m.t=='left'){S=null;setSess(null);oppOff=false;info='Your opponent left the game.'}
 render()};
-ws.onclose=()=>{ws=null;S=null;info='Connection lost. Reload the page to reconnect.';render()}}
-const send=o=>{const s=()=>ws.send(JSON.stringify(o));if(ws&&ws.readyState==1)s();else connect(s)};
+ws.onclose=()=>{ws=null;if(getSess()&&retry<40){info='Connection lost. Trying to reconnect…';setTimeout(()=>connect(),Math.min(1000*++retry,5000))}else if(S){S=null;info='Connection lost. Reload the page to reconnect.'}render()}}
+const send=o=>{const s=()=>ws.send(JSON.stringify(o));if(ws&&ws.readyState==1)s();else if(!ws){info='Reconnecting…';connect(s);render()}};
+window.addEventListener('beforeunload',e=>{if(S&&!S.over){e.preventDefault();e.returnValue=''}});
+window.addEventListener('popstate',()=>{if(S&&!S.over){try{history.pushState({g:1},'')}catch(e){}info='To exit, use “Leave game” at the bottom. Reloading is fine, you can rejoin.';render()}});
 function board(v){let h='';const mine=v==you;for(const [q,r] of ALL){const k=K(q,r),x=19*Math.sqrt(3)*(q+r/2),y=28.5*r,b=BORDER[k],t=S.boards[v][k];
 const pi=POS[S.pos[v]].findIndex(([a,c])=>a==q&&c==r),pts=[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-30);return(x+18.4*Math.cos(a)).toFixed(1)+','+(y+18.4*Math.sin(a)).toFixed(1)}).join(' ');
 let fill='var(--card)',cls='free',tx='';const f=(dy,sz,s)=>`<text x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="middle" font-family="Trebuchet MS,Verdana,sans-serif" font-size="${sz}" font-weight="700" fill="${pi>=0?'#fff':'#1d2330'}">${s}</text>`;
@@ -125,22 +134,22 @@ const tile=(t,z)=>`<button class="tile ${sel==t.id&&z=='hand'?'sel':''}" data-id
 const types=()=>`<div class="card"><b>Number types</b>${TYPEINFO.map(([n,d])=>`<p class="mut"><b>${n}:</b> ${d}</p>`).join('')}</div>`;
 function lobby(){return`${played>0?`<p class="mut c"><b>${played.toLocaleString()}</b> game${played==1?'':'s'} played so far</p>`:''}<div class="card"><h2>Play online</h2><button class="btn" data-a="quick">Quick match</button><p class="mut">Get paired with the next player who is looking for a game.</p></div>
 <div class="card"><h2>Play a friend</h2><button class="btn" data-a="create">Create a game</button><p class="mut">You get a 4-letter code to send to your friend.</p>
-<input id="cd" maxlength="4" placeholder="CODE" autocomplete="off"> <button class="btn" data-a="join">Join</button></div>${info?`<p class="${info.includes('code')||info.includes('Looking')?'mut':'err'}">${info}</p>`:''}${types()}`}
+<input id="cd" maxlength="4" placeholder="CODE" autocomplete="off"> <button class="btn" data-a="join">Join</button></div>${info?`<p class="${info.includes('code')||info.includes('Looking')||info.includes('econnect')?'mut':'err'}">${info}</p>`:''}${types()}`}
 function game(){const sc=Engine.score(S,you),op=Engine.score(S,1-you),yt=S.turn==you&&!S.over;let h='';
 if(S.over){const r=[0,1].map(i=>Engine.score(S,i)),w=r[0].total!=r[1].total?(r[0].total>r[1].total?0:1):r[0].num!=r[1].num?(r[0].num>r[1].num?0:1):r[0].gl!=r[1].gl?(r[0].gl>r[1].gl?0:1):-1;
 h=`<h2>${w<0?'A tie, so victory is shared!':w==you?'You win!':'Your opponent wins'}</h2><div class="boards">`+[you,1-you].map(i=>`<div><div class="card"><b>${i==you?'You':'Opponent'}: ${r[i].total} points</b><br>Colour patterns ${r[i].col} × 10, number patterns ${r[i].num} × 15, goals ${r[i].gl} × 30<br><small class="mut">Goals: ${S.goals[i].map(g=>GOALS[g].n).join(', ')}</small></div>${board(i)}</div>`).join('')+`</div><p><button class="btn" data-a="again">Play again</button> <button class="btn" data-a="leave">Leave</button></p>`;return h}
-h=`<h2>${yt?(S.phase=='place'?'Your turn: place a tile on a free hex':'Now take a tile from the market'):'Waiting for your opponent…'}</h2>${info?`<p class="err">${info}</p>`:''}
+h=`<h2>${yt?(S.phase=='place'?'Your turn: place a tile on a free hex':'Now take a tile from the market'):'Waiting for your opponent…'}</h2>${info?`<p class="err">${info}</p>`:''}${oppOff?'<p class="err">Your opponent disconnected. They have a few minutes to rejoin.</p>':''}
 <div class="boards"><div><h3>Your board</h3>${board(you)}<p class="mut">Patterns so far: colour ${sc.col}, number ${sc.num}, goals ${sc.gl}. Total ${sc.total}.</p></div>
 <div><h3>Opponent’s board</h3>${board(1-you)}<p class="mut">Patterns so far: colour ${op.col}, number ${op.num}.</p></div></div>
 <h3>Your hand</h3><div class="row">${S.hands[you].map(t=>tile(t,'hand')).join('')}</div>
 <h3>Market</h3><div class="row ${yt&&S.phase=='take'?'':'dim'}">${S.market.map(t=>tile(t,'market')).join('')}</div>
 <h3>Your secret goals</h3><p class="mut">Tap a goal to swap its spot with the next one.</p>`+
-S.goals[you].map((g,i)=>`<button class="g" data-sw="${i}"><b>${'ABC'[i]}</b> ${GOALS[g].n}<br><small>${GOALS[g].d}</small></button>`).join('')+types();return h}
+S.goals[you].map((g,i)=>`<button class="g" data-sw="${i}"><b>${'ABC'[i]}</b> ${GOALS[g].n}<br><small>${GOALS[g].d}</small></button>`).join('')+`<p><button class="lnk" data-a="leave">Leave game</button></p>`+types();return h}
 function render(){document.getElementById('app').innerHTML=S?game():lobby();document.getElementById('story').hidden=!!S}
 document.getElementById('app').addEventListener('click',e=>{const el=e.target.closest('[data-k],[data-id],[data-sw],[data-view],[data-a]');if(!el)return;const d=el.dataset,mv=m=>send({t:'move',m});
 if(d.a=='quick')send({t:'quick'});else if(d.a=='create')send({t:'create'});
 else if(d.a=='join')send({t:'join',code:document.getElementById('cd').value});
-else if(d.a=='again')send({t:'again'});else if(d.a=='leave'){if(ws)ws.close();S=null;info=''}
+else if(d.a=='again')send({t:'again'});else if(d.a=='leave'){if(!S.over&&!confirm('Leave this game? Your opponent will be told you left.'))return;send({t:'leave'});setSess(null);S=null;info='';oppOff=false}
 else if('sw' in d){const i=+d.sw;send({t:'move',m:{type:'swap',a:i,b:(i+1)%3}})}
 else if('id' in d){if(S.turn==you&&d.z=='hand'&&S.phase=='place')sel=+d.id;else if(S.turn==you&&d.z=='market'&&S.phase=='take')send({t:'move',m:{type:'take',tile:+d.id}})}
 else if('k' in d){if(sel!=null&&S.turn==you&&S.phase=='place'){send({t:'move',m:{type:'place',tile:sel,cell:d.k}})}}
@@ -165,5 +174,6 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-t]');if(!
 const t=el.dataset.t;if(t=='open')tut(0);else if(t=='close')closeTut();else tut(+t)});
 let seen=null;try{seen=localStorage.getItem('nm_seen')}catch(e){}
 if(!seen)tut(0);
+if(getSess()){info='Reconnecting to your game…';connect()}
 render();
 </script></body></html>
