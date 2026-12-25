@@ -4,10 +4,11 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{var t=localStorage.getItem("nm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f1ea;--fg:#1d2330;--card:#fff;--mut:#667085;--line:#d6d2c6;--acc:#5b2fd6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--fg:#eceae4;--card:#1f222b;--mut:#9aa0ac;--line:#3a3f4e;--acc:#a98bff}}
-:root[data-theme="dark"]{--bg:#14161c;--fg:#eceae4;--card:#1f222b;--mut:#9aa0ac;--line:#3a3f4e;--acc:#a98bff}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f1ea;--fg:#1d2330;--card:#fff;--mut:#667085;--line:#d6d2c6;--acc:#5b2fd6;--accfg:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--fg:#eceae4;--card:#1f222b;--mut:#9aa0ac;--line:#3a3f4e;--acc:#a98bff;--accfg:#14161c}}
+:root[data-theme="dark"]{--bg:#14161c;--fg:#eceae4;--card:#1f222b;--mut:#9aa0ac;--line:#3a3f4e;--acc:#a98bff;--accfg:#14161c}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Georgia,"Times New Roman",serif}
 main{max-width:560px;margin:0 auto;padding:14px}
 h1{font:800 30px/1 "Trebuchet MS",Verdana,sans-serif;margin:6px 0 2px}
@@ -21,7 +22,7 @@ h2,h3{font-family:"Trebuchet MS",Verdana,sans-serif;margin:14px 0 6px}
 .tile small{display:block;font-size:10px;font-weight:600}
 .tile.sel{border-color:var(--fg);transform:translateY(-3px)}
 button,input{font:inherit}
-.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:10px 18px;font-weight:700;cursor:pointer}
+.btn{background:var(--acc);color:var(--accfg);border:0;border-radius:6px;padding:10px 18px;font-weight:700;cursor:pointer}
 input{padding:9px;border:1px solid var(--line);border-radius:6px;width:90px;text-transform:uppercase;background:var(--card);color:var(--fg)}
 .tabs{display:flex;gap:6px}.tabs button{flex:1;padding:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
 .tabs .on{background:var(--fg);color:var(--bg)}
@@ -53,6 +54,36 @@ blockquote{margin:0 0 26px;padding-left:16px;border-left:2px solid var(--line);f
 cite{display:block;margin-top:8px;font:normal 600 11px "Trebuchet MS",Verdana,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .notes{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin-top:10px}.notes figure{flex:1 1 240px}
 @media (min-width:760px){.chap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px;align-items:center}.chap.flip>.txt{order:2}.fb{columns:2}.wide{max-width:760px;margin:0 auto 6px}}
+
+.help,.theme{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.3);padding:0}
+.help{right:20px;background:var(--acc);color:var(--accfg);border:0;font:700 22px "Trebuchet MS",Verdana,sans-serif}
+.theme{right:74px;background:var(--card);color:var(--fg);border:2px solid var(--acc)}.theme svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;max-width:none;margin:0}
+.danger{background:#c62828;color:#fff;border:0;border-radius:6px;padding:10px 18px;font-weight:700;cursor:pointer}
+.sec{background:var(--card);color:var(--fg);border:2px solid var(--acc);border-radius:6px;padding:8px 16px;font-weight:700;cursor:pointer}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 8px}
+.pill{display:inline-block;background:var(--acc);color:var(--accfg);border-radius:20px;padding:2px 11px;font:700 12px "Trebuchet MS",Verdana,sans-serif;margin-right:9px;vertical-align:2px}
+.say{font:600 19px/1.4 "Trebuchet MS",Verdana,sans-serif;margin:12px 0 4px;padding-right:110px}
+.hm{display:flex;gap:36px;flex-wrap:wrap;margin-top:8px}.hm h3,.boards h3{margin:6px 0;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.pulse{animation:pl 1.4s ease-in-out infinite}@keyframes pl{50%{transform:translateY(-4px);box-shadow:0 0 0 4px var(--acc)}}
+.go .free polygon{animation:fp 1.2s ease-in-out infinite}@keyframes fp{50%{fill:var(--line)}}
+.hintcell polygon{stroke:#f5a000!important;stroke-width:3!important;stroke-dasharray:none!important;animation:fp 1s infinite}.tile.hinttile{box-shadow:0 0 0 4px #f5a000}
+.hintbox{background:var(--card);border:2px solid #f5a000;border-radius:10px;padding:10px 12px;margin:10px 0}
+#tip{position:fixed;z-index:20;max-width:270px;background:var(--fg);color:var(--bg);padding:9px 12px;border-radius:8px;font:14px/1.4 Georgia,serif;pointer-events:none;transform:translate(-50%,-100%);display:none}
+.gs{cursor:help}.ovbig .card{max-width:520px}.ov svg.demo{max-width:420px}.lbl{font:600 13px "Trebuchet MS",Verdana,sans-serif;fill:var(--fg)}
+.demo g{transform-box:fill-box;transform-origin:center}.cap{opacity:0;font:700 13px "Trebuchet MS",Verdana,sans-serif;fill:var(--fg);text-anchor:middle}
+.demo .an{animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.c1{animation-name:k1}.c2{animation-name:k2}.c3{animation-name:k3}.c4{animation-name:k4}.dA{animation-name:kA}.dM{animation-name:kM}.dN{animation-name:kN}.dP{animation-name:kP}.dR{animation-name:kR}
+@keyframes k1{0%,2%{opacity:0}4%,18%{opacity:1}20%,100%{opacity:0}}@keyframes k2{0%,20%{opacity:0}22%,46%{opacity:1}48%,100%{opacity:0}}
+@keyframes k3{0%,48%{opacity:0}50%,74%{opacity:1}76%,100%{opacity:0}}@keyframes k4{0%,76%{opacity:0}78%,94%{opacity:1}96%,100%{opacity:0}}
+@keyframes kA{0%,10%{transform:none}14%,30%{transform:translate(0,-7px) scale(1.12)}38%,94%{transform:translate(114px,-90px);opacity:1}97%{transform:translate(114px,-90px);opacity:0}98%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+@keyframes kM{0%,48%{transform:none;opacity:1}52%,62%{transform:scale(1.15)}74%,94%{transform:translate(-202px,0);opacity:1}97%{transform:translate(-202px,0);opacity:0}98%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+@keyframes kN{0%,74%{opacity:0;transform:scale(.3)}80%,94%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
+@keyframes kP{0%,2%{opacity:0;transform:none}4%,12%{opacity:1;transform:none}30%,40%{opacity:1;transform:translate(114px,-90px)}56%,64%{transform:translate(202px,0)}76%,88%{transform:none}94%{opacity:1}96%,100%{opacity:0;transform:none}}
+@keyframes kR{0%,18%{opacity:0}22%,34%{opacity:1}38%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.demo .an{animation:none!important}.demo .c1{opacity:1}.dN,.dR,.dP{opacity:0}}
+.play{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.mine{order:1}.play .hm{order:2;margin-top:0}.opp{order:3}.play h3{margin:6px 0;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+@media (min-width:760px){.play{grid-template-columns:1fr 1fr}.opp{order:2}.play .hm{order:3;grid-column:1/-1}}
+h1+p{padding-right:112px}
 </style></head><body><main><h1>Numerico</h1><p class="mut">A tile-laying maths game. Play a friend or a stranger online.</p><div id="app"></div>
 <section id="story">
 <h2 class="sh">The making of Numerico</h2>
@@ -98,12 +129,12 @@ cite{display:block;margin-top:8px;font:normal 600 11px "Trebuchet MS",Verdana,sa
 <div class="notes"><figure><div class="pf"><img src="img/notes-page.jpg" alt="A page of handwritten feedback notes about Numerico" loading="lazy"></div><figcaption>The notes as they were written.</figcaption></figure>
 <figure><div class="pf"><img src="img/note-taru.jpg" alt="A handwritten note from Taru about Numerico" loading="lazy"></div></figure></div>
 </section></main>
-<button class="help" id="hb" data-t="open" aria-label="How to play">?</button><div id="tut"></div>
+<button class="theme" data-t="theme" aria-label="Switch between light and dark mode" title="Light / dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="help" data-t="open" aria-label="Learn to play" title="Learn to play">?</button><div id="tut"></div>
 <script src="engine.js"></script>
 <script>
 const {C,T,K,ALL,BORDER,POS,GOALS}=Engine;
 const TYPEINFO=[['Whole','Counting numbers with no fractions, like 7, 42 or 100.'],['Irrational','Can’t be written as a fraction. Shown as roots, like √18.'],['Negative','Numbers below zero, like −5.'],['Decimal','A whole part and a fraction part, like 3.14. Goals round it to the nearest whole number.']];
-let ws=null,S=null,you=0,view=0,sel=null,info='',code=null,played=null;
+let ws=null,S=null,you=0,view=0,sel=null,info='',code=null,played=null,hintOn=false,HC=null,HT=null,pnl=null,tt=null;
 fetch('/api/played').then(r=>r.json()).then(d=>{played=d.n;if(!S)render()}).catch(()=>{});
 const SK='nm_sess';let oppOff=false,retry=0,guard=false;
 const getSess=()=>{try{return JSON.parse(localStorage.getItem(SK)||'null')}catch(e){return null}};
@@ -112,7 +143,7 @@ function connect(cb){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws:
 ws.onopen=()=>{retry=0;const s=getSess();if(s)ws.send(JSON.stringify({t:'rejoin',code:s.code,token:s.token}));if(cb)cb()};
 ws.onmessage=e=>{const m=JSON.parse(e.data);
 if(m.t=='wait'){code=m.code;info=m.code?'Share this code with your opponent: '+m.code+'. Waiting for them to join…':'Looking for an opponent…'}
-else if(m.t=='state'){if(!S||(S.over&&!m.s.over))view=m.you;if(!S||S.turn!=m.s.turn||S.phase!=m.s.phase)sel=null;you=m.you;S=m.s;info='';oppOff=false;if(m.token)setSess({code:m.code,token:m.token});
+else if(m.t=='state'){if(!S||(S.over&&!m.s.over))view=m.you;if(!S||S.turn!=m.s.turn||S.phase!=m.s.phase){sel=null;hintOn=false}you=m.you;S=m.s;info='';oppOff=false;if(m.token)setSess({code:m.code,token:m.token});
 if(!guard){guard=true;try{history.pushState({g:1},'')}catch(e){}}}
 else if(m.t=='opp')oppOff=!m.online;
 else if(m.t=='err'){info=m.msg;if(m.code=='gone'){setSess(null);S=null}}
@@ -124,56 +155,83 @@ window.addEventListener('beforeunload',e=>{if(S&&!S.over){e.preventDefault();e.r
 window.addEventListener('popstate',()=>{if(S&&!S.over){try{history.pushState({g:1},'')}catch(e){}info='To exit, use “Leave game” at the bottom. Reloading is fine, you can rejoin.';render()}});
 function board(v){let h='';const mine=v==you;for(const [q,r] of ALL){const k=K(q,r),x=19*Math.sqrt(3)*(q+r/2),y=28.5*r,b=BORDER[k],t=S.boards[v][k];
 const pi=POS[S.pos[v]].findIndex(([a,c])=>a==q&&c==r),pts=[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-30);return(x+18.4*Math.cos(a)).toFixed(1)+','+(y+18.4*Math.sin(a)).toFixed(1)}).join(' ');
-let fill='var(--card)',cls='free',tx='';const f=(dy,sz,s)=>`<text x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="middle" font-family="Trebuchet MS,Verdana,sans-serif" font-size="${sz}" font-weight="700" fill="${pi>=0?'#fff':'#1d2330'}">${s}</text>`;
-if(b){fill=C[b.c];cls='';tx=f(2,5.5,T[b.t].slice(0,3).toUpperCase())}
-else if(t){fill=C[t.c];cls='';tx=f(1,t.l.length>3?8:9.5,t.l)+f(8,4.6,T[t.t].toUpperCase())}
-else if(pi>=0){fill='#6a3fe0';cls='';tx=f(3.5,10.5,mine||S.over?'ABC'[pi]:'')}
-h+=`<g data-k="${k}" class="${cls}"><polygon points="${pts}" fill="${fill}" stroke="var(--line)"/>${tx}</g>`}
+let fill='var(--card)',cls='free',tx='',ga='';const f=(dy,sz,s)=>`<text x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="middle" font-family="Trebuchet MS,Verdana,sans-serif" font-size="${sz}" font-weight="700" fill="${pi>=0?'#fff':'#1d2330'}">${s}</text>`;
+if(b){fill=C[b.c];cls='';tx=f(2,4.4,T[b.t])}
+else if(t){fill=C[t.c];cls='';tx=f(1,t.l.length>3?8:9.5,t.l)+f(8,4.4,T[t.t])}
+else if(pi>=0){fill='#6a3fe0';cls='gs';ga=` data-gi="${pi}" data-bv="${v}"`;tx=f(3.5,10.5,mine||S.over?'ABC'[pi]:'')}
+h+=`<g data-k="${k}"${ga} class="${k==HC&&v==you?'free hintcell':cls}"><polygon points="${pts}" fill="${fill}" stroke="var(--line)"/>${tx}</g>`}
 return`<svg viewBox="-155 -140 310 280" class="bd ${sel!=null&&mine?'go':''}">${h}</svg>`}
-const tile=(t,z)=>`<button class="tile ${sel==t.id&&z=='hand'?'sel':''}" data-id="${t.id}" data-z="${z}" style="background:${C[t.c]}">${t.l}<small>${T[t.t]}</small></button>`;
+const tile=(t,z)=>{const yt=S.turn==you&&!S.over,pu=yt&&((z=='hand'&&S.phase=='place'&&sel==null)||(z=='market'&&S.phase=='take'));
+return`<button class="tile ${sel==t.id&&z=='hand'?'sel':''} ${pu?'pulse':''} ${HT==t.id?'hinttile':''}" data-id="${t.id}" data-z="${z}" style="background:${C[t.c]}" title="${T[t.t]}: ${TYPEINFO[t.t][1]}">${t.l}<small>${T[t.t]}</small></button>`};
 const types=()=>`<div class="card"><b>Number types</b>${TYPEINFO.map(([n,d])=>`<p class="mut"><b>${n}:</b> ${d}</p>`).join('')}</div>`;
-function lobby(){return`${played>0?`<p class="mut c"><b>${played.toLocaleString()}</b> game${played==1?'':'s'} played so far</p>`:''}<div class="card"><h2>Play online</h2><button class="btn" data-a="quick">Quick match</button><p class="mut">Get paired with the next player who is looking for a game.</p></div>
+function lobby(){return`<p><button class="sec" data-t="open">Learn to play</button></p>${played>0?`<p class="mut c"><b>${played.toLocaleString()}</b> game${played==1?'':'s'} played so far</p>`:''}<div class="card"><h2>Play online</h2><button class="btn" data-a="quick">Quick match</button><p class="mut">Get paired with the next player who is looking for a game.</p></div>
 <div class="card"><h2>Play a friend</h2><button class="btn" data-a="create">Create a game</button><p class="mut">You get a 4-letter code to send to your friend.</p>
 <input id="cd" maxlength="4" placeholder="CODE" autocomplete="off"> <button class="btn" data-a="join">Join</button></div>${info?`<p class="${info.includes('code')||info.includes('Looking')||info.includes('econnect')?'mut':'err'}">${info}</p>`:''}${types()}`}
-function game(){const sc=Engine.score(S,you),op=Engine.score(S,1-you),yt=S.turn==you&&!S.over;let h='';
+function game(){const yt=S.turn==you&&!S.over;let h='';
 if(S.over){const r=[0,1].map(i=>Engine.score(S,i)),w=r[0].total!=r[1].total?(r[0].total>r[1].total?0:1):r[0].num!=r[1].num?(r[0].num>r[1].num?0:1):r[0].gl!=r[1].gl?(r[0].gl>r[1].gl?0:1):-1;
-h=`<h2>${w<0?'A tie, so victory is shared!':w==you?'You win!':'Your opponent wins'}</h2><div class="boards">`+[you,1-you].map(i=>`<div><div class="card"><b>${i==you?'You':'Opponent'}: ${r[i].total} points</b><br>Colour patterns ${r[i].col} × 10, number patterns ${r[i].num} × 15, goals ${r[i].gl} × 30<br><small class="mut">Goals: ${S.goals[i].map(g=>GOALS[g].n).join(', ')}</small></div>${board(i)}</div>`).join('')+`</div><p><button class="btn" data-a="again">Play again</button> <button class="btn" data-a="leave">Leave</button></p>`;return h}
-h=`<h2>${yt?(S.phase=='place'?'Your turn: place a tile on a free hex':'Now take a tile from the market'):'Waiting for your opponent…'}</h2>${info?`<p class="err">${info}</p>`:''}${oppOff?'<p class="err">Your opponent disconnected. They have a few minutes to rejoin.</p>':''}
-<div class="boards"><div><h3>Your board</h3>${board(you)}<p class="mut">Patterns so far: colour ${sc.col}, number ${sc.num}, goals ${sc.gl}. Total ${sc.total}.</p></div>
-<div><h3>Opponent’s board</h3>${board(1-you)}<p class="mut">Patterns so far: colour ${op.col}, number ${op.num}.</p></div></div>
-<h3>Your hand</h3><div class="row">${S.hands[you].map(t=>tile(t,'hand')).join('')}</div>
-<h3>Market</h3><div class="row ${yt&&S.phase=='take'?'':'dim'}">${S.market.map(t=>tile(t,'market')).join('')}</div>
-<h3>Your secret goals</h3><p class="mut">Tap a goal to swap its spot with the next one.</p>`+
-S.goals[you].map((g,i)=>`<button class="g" data-sw="${i}"><b>${'ABC'[i]}</b> ${GOALS[g].n}<br><small>${GOALS[g].d}</small></button>`).join('')+`<p><button class="lnk" data-a="leave">Leave game</button></p>`+types();return h}
-function render(){document.getElementById('app').innerHTML=S?game():lobby();document.getElementById('story').hidden=!!S}
-document.getElementById('app').addEventListener('click',e=>{const el=e.target.closest('[data-k],[data-id],[data-sw],[data-view],[data-a]');if(!el)return;const d=el.dataset,mv=m=>send({t:'move',m});
-if(d.a=='quick')send({t:'quick'});else if(d.a=='create')send({t:'create'});
+h=`<h2>${w<0?'A tie, so victory is shared!':w==you?'You win!':'Your opponent wins'}</h2><div class="boards">`+[you,1-you].map(i=>`<div><div class="card"><b>${i==you?'You':'Opponent'}: ${r[i].total} points</b><br>Colour patterns ${r[i].col} × 10, number patterns ${r[i].num} × 15, goals ${r[i].gl} × 30<br><small class="mut">Goals: ${S.goals[i].map(g=>GOALS[g].n).join(', ')}</small></div>${board(i)}</div>`).join('')+`</div><p><button class="btn" data-a="again">Play again</button> <button class="danger" data-a="leave">Leave</button></p>`;return h}
+const hh=yt&&hintOn?Engine.hint(S,you):null;HC=hh&&hh.cell;HT=hh&&hh.tile;
+const say=!yt?'Waiting for your opponent…':S.phase=='place'?`<span class="pill">Step 1 of 2</span>${sel==null?'Tap a tile in your hand':'Now tap a free hexagon on your board'}`:'<span class="pill">Step 2 of 2</span>Tap a tile in the market to take it';
+h=`<p class="say">${say}</p>${info?`<p class="err">${info}</p>`:''}${oppOff?'<p class="err">Your opponent disconnected. They have a few minutes to rejoin.</p>':''}${hh?`<div class="hintbox"><b>Hint:</b> ${hh.why}</div>`:''}
+<div class="play"><div class="mine"><h3>Your board</h3>${board(you)}</div><div class="opp"><h3>Opponent’s board</h3>${board(1-you)}</div>
+<div class="hm"><div><h3>Your hand</h3><div class="row">${S.hands[you].map(t=>tile(t,'hand')).join('')}</div></div>
+<div><h3>Market</h3><div class="row ${yt&&S.phase=='take'?'':'dim'}">${S.market.map(t=>tile(t,'market')).join('')}</div></div></div></div>
+<div class="bar"><button class="btn" data-a="hint">Hint</button><button class="sec" data-a="goals">My goals</button><button class="danger" data-a="leave">Leave game</button></div>`;return h}
+function render(){document.getElementById('app').innerHTML=S?game():lobby();document.getElementById('story').hidden=!!S;tip.style.display='none';if(pnl=='goals'&&S&&!S.over)goalsPanel()}
+document.getElementById('app').addEventListener('click',e=>{const el=e.target.closest('[data-gi],[data-k],[data-id],[data-sw],[data-view],[data-a]');if(!el)return;const d=el.dataset,mv=m=>send({t:'move',m});
+if('gi' in d){showTip(el);clearTimeout(tt);tt=setTimeout(()=>tip.style.display='none',4500);return}
+if(d.a=='hint'){hintOn=true;const q=Engine.hint(S,you);if(q&&S.phase=='place')sel=q.tile}
+else if(d.a=='goals'){pnl='goals';goalsPanel()}
+else if(d.a=='quick')send({t:'quick'});else if(d.a=='create')send({t:'create'});
 else if(d.a=='join')send({t:'join',code:document.getElementById('cd').value});
 else if(d.a=='again')send({t:'again'});else if(d.a=='leave'){if(!S.over&&!confirm('Leave this game? Your opponent will be told you left.'))return;send({t:'leave'});setSess(null);S=null;info='';oppOff=false}
 else if('sw' in d){const i=+d.sw;send({t:'move',m:{type:'swap',a:i,b:(i+1)%3}})}
 else if('id' in d){if(S.turn==you&&d.z=='hand'&&S.phase=='place')sel=+d.id;else if(S.turn==you&&d.z=='market'&&S.phase=='take')send({t:'move',m:{type:'take',tile:+d.id}})}
 else if('k' in d){if(sel!=null&&S.turn==you&&S.phase=='place'){send({t:'move',m:{type:'place',tile:sel,cell:d.k}})}}
 render()});
-/* ===== Tutorial and help ===== */
+/* ===== Learn guide, theme, tooltips ===== */
+const root=document.documentElement,dark=()=>root.getAttribute('data-theme')?root.getAttribute('data-theme')=='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function toggleTheme(){const n=dark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('nm_theme',n)}catch(e){}}
 const hx=(x,y,f,t,tc)=>{const p=[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-30);return(x+15*Math.cos(a)).toFixed(1)+','+(y+15*Math.sin(a)).toFixed(1)}).join(' ');
 return`<polygon points="${p}" fill="${f}" stroke="var(--line)"/>`+(t?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${tc||'#1d2330'}" font-family="Trebuchet MS,Verdana,sans-serif">${t}</text>`:'')};
-const vPat=`<svg viewBox="0 0 140 40">${hx(40,20,C[2])+hx(66,20,C[2])+hx(92,20,C[2])}</svg><p class="mut c">Three touching green hexes = 10 points</p>`;
-const vGoal=`<svg viewBox="0 0 120 100">${hx(60,50,'#6a3fe0','A','#fff')+[[34,50,2,2],[86,50,3,0],[47,27.5,5,1],[73,27.5,7,3],[47,72.5,11,0],[73,72.5,13,1]].map(([x,y,n,c])=>hx(x,y,C[c],n)).join('')}</svg><p class="mut c">A Prime goal on spot A: all six surrounding numbers are prime</p>`;
+const cap=(c,t)=>`<text class="cap an ${c}" x="160" y="18">${t}</text>`;
+const demo=`<svg class="demo" viewBox="0 0 320 206" role="img" aria-label="Animation: tap a tile in your hand, tap a free hexagon, then take a tile from the market">
+${cap('c1','1  Tap a tile in your hand')}${cap('c2','2  Tap a free hexagon on your board')}${cap('c3','3  Tap a tile in the market')}${cap('c4','Done. Your opponent plays next.')}
+${hx(134,80,'var(--card)')+hx(186,80,C[0],'12')+hx(147,57.5,'var(--card)')+hx(173,57.5,C[3],'−4')+hx(147,102.5,C[2],'9')+hx(173,102.5,C[1],'√8')}
+<g class="an dR"><polygon points="${[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-30);return(160+18*Math.cos(a)).toFixed(1)+','+(80+18*Math.sin(a)).toFixed(1)}).join(' ')}" fill="none" stroke="#f5a000" stroke-width="3" stroke-dasharray="4 3"/></g>
+${hx(160,80,'var(--card)')}
+<g class="an dA">${hx(46,170,C[2],'7')}</g>${hx(80,170,C[1],'5')}
+${hx(214,170,C[0],'3.5')}<g class="an dM">${hx(248,170,C[1],'√8')}</g><g class="an dN">${hx(248,170,C[3],'−2')}</g>${hx(282,170,C[2],'41')}
+<text class="lbl" x="63" y="200" text-anchor="middle">Your hand</text><text class="lbl" x="248" y="200" text-anchor="middle">Market</text>
+<g class="an dP"><circle cx="46" cy="172" r="7" fill="#f5a000" stroke="#fff" stroke-width="2"/></g></svg>`;
+const chip=(i,l)=>`<span class="tile" style="background:${C[(i*3+1)%4]};display:inline-block;width:auto;height:auto;padding:5px 11px;cursor:default">${l}</span>`;
+const vTypes=[['7',0],['√18',1],['−5',2],['3.14',3]].map(([l,i])=>`<p class="mut" style="margin:9px 0">${chip(i,l)} <b>${TYPEINFO[i][0]}:</b> ${TYPEINFO[i][1]}</p>`).join('');
+const vPat=`<svg class="demo" viewBox="0 0 320 130">${[0,1,2].map(i=>hx(60+i*27,28,C[2],['4','−9','√5'][i])).join('')}<text class="lbl" x="160" y="32">10 points: same colour</text>${[0,1,2].map(i=>hx(60+i*27,88,C[[0,1,3][i]],['7','40','3'][i])).join('')}<text class="lbl" x="160" y="92">15 points: same type (Whole)</text></svg>`;
+const vGoal=`<svg class="demo" viewBox="0 0 120 100">${hx(60,50,'#6a3fe0','A','#fff')+[[34,50,2,2],[86,50,3,0],[47,27.5,5,1],[73,27.5,7,3],[47,72.5,11,0],[73,72.5,13,1]].map(([x,y,n,c])=>hx(x,y,C[c],n)).join('')}</svg><p class="mut c">A Prime goal on spot A: all six tiles around it are prime numbers</p>`;
 const STEPS=[
-['Welcome to Numerico','Fill your hexagon board with number tiles. You score points for patterns and for secret goals. The player with the most points wins.',''],
-['Your turn','<b>1.</b> Tap a tile in your hand.<br><b>2.</b> Tap a free hex on your board to place it.<br><b>3.</b> Take one tile from the market to refill your hand.<br>The game ends when both boards are full.',''],
-['Colours and number types','Every tile has a colour and a number type. They are separate, so any colour can have any type.'+TYPEINFO.map(([n,d])=>`<p class="mut"><b>${n}:</b> ${d}</p>`).join(''),''],
-['Patterns','Three touching hexes of the same <b>colour</b> score 10 points. Three touching hexes of the same <b>number type</b> score 15. Six in a group score double. The printed edge hexes count too.',vPat],
-['Secret goals','You get three secret goals, tied to the purple spots A, B and C on your board. Surround a purple spot with six tiles that all fit its goal to score 30. Only the number part counts, so √18 is 18, −5 is 5, and decimals round to the nearest whole number. Tap a goal to swap its spot.',vGoal],
-['Winning','Most points wins. In a tie, the player with more number patterns wins, then the player with more goals. Tap the ? button any time to see this again.','']];
-function tut(i){const last=i==STEPS.length-1,[h,b,v]=STEPS[i];
-document.getElementById('tut').innerHTML=`<div class="ov" data-t="close"><div class="card" role="dialog"><div class="dots">${STEPS.map((_,j)=>j==i?'<b>●</b>':'○').join('')}</div><h2>${h}</h2><div>${b}</div>${v}
+['How to win','Fill your hexagon board with number tiles. When both boards are full, the player with the most points wins. You score <b>10 points</b> for three touching tiles of the same colour, <b>15 points</b> for three touching tiles of the same number type, and <b>30 points</b> for each secret goal you complete.',''],
+['Your turn','Each turn has two steps. First tap a tile in your hand, then tap a free hexagon on your board to place it. Then tap a tile in the market to take it. The market refills and it is your opponent’s turn.',demo],
+['What the tiles show','Every tile has a number, and every number is one of four types. The type is spelled out in full on each tile and on the coloured hexagons around the edge of your board.',vTypes],
+['Colours and patterns','Colour has nothing to do with the type: any colour can be any type. Three or more touching tiles of one colour score 10, and three or more of one type score 15. The printed edge hexagons count as touching tiles too.',vPat],
+['Secret goals','You have three secret goals, one for each purple spot on your board. Surround a spot with six tiles that all fit its goal to score 30. Only the number part counts: √18 is 18, −5 is 5, and decimals round to the nearest whole number. Hover over (or tap) a purple spot to read its goal.',vGoal],
+['Stuck? Get help','Tap <b>Hint</b> for a suggested move. It highlights a tile and where to put it, and says why. <b>My goals</b> lists your secret goals. The <b>?</b> button reopens this guide, and the half-moon button switches between light and dark mode.','']];
+function learn(i){const last=i==STEPS.length-1,[h,b,v]=STEPS[i];pnl=null;
+document.getElementById('tut').innerHTML=`<div class="ov ovbig" data-t="close"><div class="card" role="dialog" aria-label="Learn Numerico"><div class="dots">${STEPS.map((_,j)=>j==i?'<b>●</b>':'○').join('')}</div><h2>${h}</h2>${v}<div>${b}</div>
 <div class="nav"><button class="lnk" data-t="close">${last?'':'Skip'}</button><span>${i?`<button class="lnk" data-t="${i-1}">Back</button> `:''}<button class="btn" data-t="${last?'close':i+1}">${last?'Got it':'Next'}</button></span></div></div></div>`}
-function closeTut(){document.getElementById('tut').innerHTML='';try{localStorage.setItem('nm_seen','1')}catch(e){}}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-t]');if(!el)return;if(el.classList.contains('ov')&&e.target!==el)return;
-const t=el.dataset.t;if(t=='open')tut(0);else if(t=='close')closeTut();else tut(+t)});
-let seen=null;try{seen=localStorage.getItem('nm_seen')}catch(e){}
-if(!seen)tut(0);
+function goalsPanel(){const sc=Engine.score(S,you);document.getElementById('tut').innerHTML=`<div class="ov" data-t="close"><div class="card"><h2>Your secret goals</h2><p class="mut">Hover over a purple spot on your board to see its goal.</p>
+${S.goals[you].map((g,i)=>`<div class="g"><b>${'ABC'[i]}</b> ${GOALS[g].n}<br><small>${GOALS[g].d}</small><br><button class="lnk" data-sw="${i}">Swap with next spot</button></div>`).join('')}
+<p class="mut">Points so far: colour patterns ${sc.col}, number patterns ${sc.num}, goals ${sc.gl}. Total ${sc.total}.</p><div class="nav"><span></span><button class="btn" data-t="close">Close</button></div></div></div>`}
+function closeTut(){pnl=null;document.getElementById('tut').innerHTML='';try{localStorage.setItem('nm_seen2','1')}catch(e){}}
+const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+function showTip(el){const v=+el.dataset.bv,i=+el.dataset.gi,g=S&&S.goals[v]&&S.goals[v][i];tip.innerHTML=g==null?'<b>Secret goal</b><br>Only its owner can see it.':`<b>${GOALS[g].n}</b><br>${GOALS[g].d}`;tip.style.display='block';
+const r=el.getBoundingClientRect();tip.style.left=Math.min(Math.max(r.left+r.width/2,145),innerWidth-145)+'px';tip.style.top=(r.top-8)+'px'}
+document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-gi]');if(el)showTip(el)});
+document.addEventListener('mouseout',e=>{if(e.target.closest('[data-gi]'))tip.style.display='none'});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-t],[data-sw]');if(!el)return;if(el.classList.contains('ov')&&e.target!==el)return;
+if(el.dataset.sw!==undefined){send({t:'move',m:{type:'swap',a:+el.dataset.sw,b:(+el.dataset.sw+1)%3}});return}
+const t=el.dataset.t;if(t=='open')learn(S&&!S.over?1:0);else if(t=='theme')toggleTheme();else if(t=='close')closeTut();else learn(+t)});
+let seen=null;try{seen=localStorage.getItem('nm_seen2')}catch(e){}
+if(!seen)learn(0);
 if(getSess()){info='Reconnecting to your game…';connect()}
 render();
 </script></body></html>

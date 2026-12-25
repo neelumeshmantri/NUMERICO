@@ -41,6 +41,18 @@ for(const [dq,dr] of D){const y=K(xq+dq,xr+dr),b=cellAt(s,p,y);if(b&&!seen[y]&&b
 function score(s,p){const col=groups(s,p,'c'),num=groups(s,p,'t');let gl=0;
 POS[s.pos[p]].forEach(([a,b],i)=>{if(s.goals[p]&&D.every(([dq,dr])=>{const t=s.boards[p][K(a+dq,b+dr)];return t&&GOALS[s.goals[p][i]].f(t.n)}))gl++});
 return{col,num,gl,total:col*10+num*15+gl*30}}
-const E={C,T,D,K,ALL,INNER,BORDER,POS,GOALS,newGame,move,score,isFree,posKeys,full};
+const adj=k=>{const [q,r]=k.split(',').map(Number);return D.map(([a,b])=>K(q+a,r+b))};
+function val(s,p,t,k){const b=s.boards[p],s2={...s,boards:s.boards.map((x,i)=>i==p?{...x,[k]:t}:x)};
+const gain=score(s2,p).total-score(s,p).total;let v=10*gain,nc=0,nt=0,fit=null;
+for(const n of adj(k)){const c=b[n]||BORDER[n];if(c){if(c.c==t.c)nc++;if(c.t==t.t)nt++}}
+POS[s.pos[p]].forEach(([a,c],i)=>{if(adj(K(a,c)).includes(k)){const g=GOALS[s.goals[p][i]],ok=g.f(t.n);v+=ok?4:-3;if(ok)fit=g.n}});
+return{v:v+1.5*nc+2*nt,nc,nt,fit,gain}}
+/* hint(state, seat): a sensible move for the current step, with a plain-language reason */
+function hint(s,p){if(s.over||s.turn!==p||!s.goals[p])return null;const free=INNER.filter(k=>isFree(s,p,k));if(!free.length)return s.phase=='take'?{tile:s.market[0].id,cell:null,why:'Your board is full, so any tile will do. Take one to finish your turn.'}:null;
+const place=s.phase=='place';let best=null;
+for(const t of place?s.hands[p]:s.market)for(const k of free){const r=val(s,p,t,k);if(!best||r.v>best.v)best={tile:t.id,cell:k,t,...r}}
+const w=best.gain>0?`it scores ${best.gain} points right away`:best.fit?`it fits your ${best.fit} goal`:(best.nc||best.nt)?`it sits next to ${best.nc} tile${best.nc==1?'':'s'} of the same colour and ${best.nt} of the same number type`:'it keeps your options open';
+return{tile:best.tile,cell:place?best.cell:null,why:place?`Put “${best.t.l}” on the glowing hexagon: ${w}.`:`Take “${best.t.l}”. You could place it where ${w}.`}}
+const E={C,T,D,K,ALL,INNER,BORDER,POS,GOALS,newGame,move,score,isFree,posKeys,full,hint};
 if(typeof module!=='undefined')module.exports=E;else self.Engine=E;
 })();
