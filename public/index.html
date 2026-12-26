@@ -87,7 +87,7 @@ h1+p{padding-right:112px}
 
 .vh{position:absolute;left:-9999px}.logo{display:block;margin:18px auto 4px;width:min(250px,70%);height:auto}.logo.sm{width:118px;margin:6px 0 0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo{background:#fff;border-radius:22px;padding:10px 16px}}:root[data-theme="dark"] .logo{background:#fff;border-radius:22px;padding:10px 16px}
-.lobby{max-width:640px;margin:0 auto;text-align:center}.lobby .card{text-align:center;display:flex;flex-direction:column;align-items:center;margin:0}.lobby .card .btn{margin-top:auto}
+.lobby{max-width:920px;margin:0 auto;text-align:center}.lobby .card{text-align:center;display:flex;flex-direction:column;align-items:center;margin:0}.lobby .card .btn{margin-top:auto}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:18px 0}.lobby input{text-align:center}.lobby h2{margin-top:4px}
 .bub{position:relative;display:inline-flex;align-items:center;gap:12px;padding:16px 26px 16px 18px;border:0;border-radius:999px;cursor:pointer;font:800 18px "Trebuchet MS",Verdana,sans-serif;color:#1b2540;background:linear-gradient(180deg,#ffe58a 0%,#ffc83a 55%,#ff9f2e 100%);box-shadow:0 6px 0 #d97a12,0 16px 26px rgba(217,122,18,.35),inset 0 3px 0 rgba(255,255,255,.7);animation:bob 3.2s ease-in-out infinite;transition:transform .15s,box-shadow .15s}
 .bub::before{content:"";position:absolute;left:30px;top:7px;width:30%;height:9px;border-radius:9px;background:rgba(255,255,255,.6)}
@@ -101,6 +101,7 @@ h1+p{padding-right:112px}
 @media (prefers-reduced-motion:reduce){.bub,#sbody{animation:none!important}}
 .lobby .card p{margin:0 0 12px}.lobby .card .btn{margin-top:auto}
 @media (max-width:480px){.bub{font-size:15px;gap:8px;padding:13px 18px 13px 14px}.bx{width:28px;height:28px}.bub::before{left:24px}}
+.pair{margin-top:auto;display:flex;gap:10px;justify-content:center}
 </style></head><body><main><h1 class="vh">Numerico</h1><img id="logo" class="logo" src="/logo.png" alt="Numerico" width="320" height="284"><div id="app"></div>
 <section id="story"><div class="c"><button class="bub" id="sb" aria-expanded="false" aria-controls="sbody"><span class="bx" aria-hidden="true"></span><span class="bl">See how Numerico was made</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><p class="mut sub">Sketches, prototypes and what players wrote</p></div>
 <div id="sbody" hidden>
@@ -151,7 +152,7 @@ h1+p{padding-right:112px}
 <script>
 const {C,T,K,ALL,BORDER,POS,GOALS}=Engine;
 const TYPEINFO=[['Whole','Counting numbers with no fractions, like 7, 42 or 100.'],['Irrational','Can’t be written as a fraction. Shown as roots, like √18.'],['Negative','Numbers below zero, like −5.'],['Decimal','A whole part and a fraction part, like 3.14. Goals round it to the nearest whole number.']];
-let ws=null,S=null,you=0,view=0,sel=null,info='',code=null,played=null,hintOn=false,HC=null,HT=null,pnl=null,tt=null;
+let ws=null,S=null,you=0,view=0,sel=null,info='',code=null,played=null,isBot=false,hintOn=false,HC=null,HT=null,pnl=null,tt=null;
 fetch('/api/played').then(r=>r.json()).then(d=>{played=d.n;if(!S)render()}).catch(()=>{});
 const SK='nm_sess';let oppOff=false,retry=0,guard=false;
 const getSess=()=>{try{return JSON.parse(localStorage.getItem(SK)||'null')}catch(e){return null}};
@@ -160,7 +161,7 @@ function connect(cb){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws:
 ws.onopen=()=>{retry=0;const s=getSess();if(s)ws.send(JSON.stringify({t:'rejoin',code:s.code,token:s.token}));if(cb)cb()};
 ws.onmessage=e=>{const m=JSON.parse(e.data);
 if(m.t=='wait'){code=m.code;info=m.code?'Share this code with your opponent: '+m.code+'. Waiting for them to join…':'Looking for an opponent…'}
-else if(m.t=='state'){if(!S||(S.over&&!m.s.over))view=m.you;if(!S||S.turn!=m.s.turn||S.phase!=m.s.phase){sel=null;hintOn=false}you=m.you;S=m.s;info='';oppOff=false;if(m.token)setSess({code:m.code,token:m.token});
+else if(m.t=='state'){if(!S||(S.over&&!m.s.over))view=m.you;if(!S||S.turn!=m.s.turn||S.phase!=m.s.phase){sel=null;hintOn=false}you=m.you;isBot=!!m.bot;S=m.s;info='';oppOff=false;if(m.token)setSess({code:m.code,token:m.token});
 if(!guard){guard=true;try{history.pushState({g:1},'')}catch(e){}}}
 else if(m.t=='opp')oppOff=!m.online;
 else if(m.t=='err'){info=m.msg;if(m.code=='gone'){setSess(null);S=null}}
@@ -183,17 +184,18 @@ return`<button class="tile ${sel==t.id&&z=='hand'?'sel':''} ${pu?'pulse':''} ${H
 const types=()=>`<div class="card"><b>Number types</b>${TYPEINFO.map(([n,d])=>`<p class="mut"><b>${n}:</b> ${d}</p>`).join('')}</div>`;
 const fmtT=n=>{const h=Math.floor(n/60),m=n%60;return[h?`${h.toLocaleString()} hour${h==1?'':'s'}`:'',m?`${m} minute${m==1?'':'s'}`:''].filter(Boolean).join(' ')};
 function lobby(){const inf=info?`<p class="${info.includes('code')||info.includes('Looking')||info.includes('econnect')?'mut':'err'}">${info}</p>`:'';
-return`<div class="lobby"><p class="mut">A tile-laying maths game. Play a friend or a stranger online.</p>${played>0?`<p class="mut"><b>${fmtT(played)}</b> played so far</p>`:''}
+return`<div class="lobby"><p class="mut">A tile-laying maths game. Play a stranger, a friend, or the computer.</p>${played>0?`<p class="mut"><b>${fmtT(played)}</b> played so far</p>`:''}
 <div class="duo"><div class="card"><h2>Play online</h2><p class="mut">Get paired with the next player who is looking for a game.</p><button class="btn" data-a="quick">Quick match</button></div>
-<div class="card"><h2>Play a friend</h2><p class="mut">Create a game and send your friend the 4-letter code.</p><button class="btn" data-a="create">Create a game</button><p class="mut" style="margin:14px 0 6px">or enter a code to join</p><div><input id="cd" maxlength="4" placeholder="CODE" autocomplete="off"> <button class="btn" data-a="join">Join</button></div></div></div>
+<div class="card"><h2>Play a friend</h2><p class="mut">Create a game and send your friend the 4-letter code.</p><button class="btn" data-a="create">Create a game</button><p class="mut" style="margin:14px 0 6px">or enter a code to join</p><div><input id="cd" maxlength="4" placeholder="CODE" autocomplete="off"> <button class="btn" data-a="join">Join</button></div></div>
+<div class="card"><h2>Play solo</h2><p class="mut">Practise against the computer.</p><div class="pair"><button class="btn" data-a="solo" data-lv="easy">Easy</button><button class="btn" data-a="solo" data-lv="normal">Normal</button></div></div></div>
 ${inf}<p><button class="sec" data-t="open">Learn to play</button></p></div>`}
 function game(){const yt=S.turn==you&&!S.over;let h='';
 if(S.over){const r=[0,1].map(i=>Engine.score(S,i)),w=r[0].total!=r[1].total?(r[0].total>r[1].total?0:1):r[0].num!=r[1].num?(r[0].num>r[1].num?0:1):r[0].gl!=r[1].gl?(r[0].gl>r[1].gl?0:1):-1;
-h=`<h2>${w<0?'A tie, so victory is shared!':w==you?'You win!':'Your opponent wins'}</h2><div class="boards">`+[you,1-you].map(i=>`<div><div class="card"><b>${i==you?'You':'Opponent'}: ${r[i].total} points</b><br>Colour patterns ${r[i].col} × 10, number patterns ${r[i].num} × 15, goals ${r[i].gl} × 30<br><small class="mut">Goals: ${S.goals[i].map(g=>GOALS[g].n).join(', ')}</small></div>${board(i)}</div>`).join('')+`</div><p><button class="btn" data-a="again">Play again</button> <button class="danger" data-a="leave">Leave</button></p>`;return h}
+h=`<h2>${w<0?'A tie, so victory is shared!':w==you?'You win!':isBot?'The computer wins':'Your opponent wins'}</h2><div class="boards">`+[you,1-you].map(i=>`<div><div class="card"><b>${i==you?'You':isBot?'Computer':'Opponent'}: ${r[i].total} points</b><br>Colour patterns ${r[i].col} × 10, number patterns ${r[i].num} × 15, goals ${r[i].gl} × 30<br><small class="mut">Goals: ${S.goals[i].map(g=>GOALS[g].n).join(', ')}</small></div>${board(i)}</div>`).join('')+`</div><p><button class="btn" data-a="again">Play again</button> <button class="danger" data-a="leave">Leave</button></p>`;return h}
 const hh=yt&&hintOn?Engine.hint(S,you):null;HC=hh&&hh.cell;HT=hh&&hh.tile;
-const say=!yt?'Waiting for your opponent…':S.phase=='place'?`<span class="pill">Step 1 of 2</span>${sel==null?'Tap a tile in your hand':'Now tap a free hexagon on your board'}`:'<span class="pill">Step 2 of 2</span>Tap a tile in the market to take it';
+const say=!yt?(isBot?'The computer is thinking…':'Waiting for your opponent…'):S.phase=='place'?`<span class="pill">Step 1 of 2</span>${sel==null?'Tap a tile in your hand':'Now tap a free hexagon on your board'}`:'<span class="pill">Step 2 of 2</span>Tap a tile in the market to take it';
 h=`<p class="say">${say}</p>${info?`<p class="err">${info}</p>`:''}${oppOff?'<p class="err">Your opponent disconnected. They have a few minutes to rejoin.</p>':''}${hh?`<div class="hintbox"><b>Hint:</b> ${hh.why}</div>`:''}
-<div class="play"><div class="mine"><h3>Your board</h3>${board(you)}</div><div class="opp"><h3>Opponent’s board</h3>${board(1-you)}</div>
+<div class="play"><div class="mine"><h3>Your board</h3>${board(you)}</div><div class="opp"><h3>${isBot?'Computer’s':'Opponent’s'} board</h3>${board(1-you)}</div>
 <div class="hm"><div><h3>Your hand</h3><div class="row">${S.hands[you].map(t=>tile(t,'hand')).join('')}</div></div>
 <div><h3>Market</h3><div class="row ${yt&&S.phase=='take'?'':'dim'}">${S.market.map(t=>tile(t,'market')).join('')}</div></div></div></div>
 <div class="bar"><button class="btn" data-a="hint">Hint</button><button class="sec" data-a="goals">My goals</button><button class="danger" data-a="leave">Leave game</button></div>`;return h}
@@ -202,9 +204,10 @@ document.getElementById('app').addEventListener('click',e=>{const el=e.target.cl
 if('gi' in d){showTip(el);clearTimeout(tt);tt=setTimeout(()=>tip.style.display='none',4500);return}
 if(d.a=='hint'){hintOn=true;const q=Engine.hint(S,you);if(q&&S.phase=='place')sel=q.tile}
 else if(d.a=='goals'){pnl='goals';goalsPanel()}
+else if(d.a=='solo')send({t:'solo',level:el.dataset.lv});
 else if(d.a=='quick')send({t:'quick'});else if(d.a=='create')send({t:'create'});
 else if(d.a=='join')send({t:'join',code:document.getElementById('cd').value});
-else if(d.a=='again')send({t:'again'});else if(d.a=='leave'){if(!S.over&&!confirm('Leave this game? Your opponent will be told you left.'))return;send({t:'leave'});setSess(null);S=null;info='';oppOff=false}
+else if(d.a=='again')send({t:'again'});else if(d.a=='leave'){if(!S.over&&!confirm(isBot?'Leave this game?':'Leave this game? Your opponent will be told you left.'))return;send({t:'leave'});setSess(null);S=null;info='';oppOff=false}
 else if('sw' in d){const i=+d.sw;send({t:'move',m:{type:'swap',a:i,b:(i+1)%3}})}
 else if('id' in d){if(S.turn==you&&d.z=='hand'&&S.phase=='place')sel=+d.id;else if(S.turn==you&&d.z=='market'&&S.phase=='take')send({t:'move',m:{type:'take',tile:+d.id}})}
 else if('k' in d){if(sel!=null&&S.turn==you&&S.phase=='place'){send({t:'move',m:{type:'place',tile:sel,cell:d.k}})}}
