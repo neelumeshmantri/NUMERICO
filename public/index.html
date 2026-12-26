@@ -105,6 +105,12 @@ h1+p{padding-right:112px}
 .gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:6px 0 8px}
 @media (min-width:760px){.gal{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #story .gcap{font:italic 13px/1.4 Georgia,serif;color:var(--mut);text-align:center;max-width:none;margin:8px 0 0}
+.row2{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pts{display:inline-block;margin-left:8px;padding:2px 11px;border-radius:14px;border:2px solid var(--acc);color:var(--fg);font:700 14px "Trebuchet MS",Verdana,sans-serif;letter-spacing:0;text-transform:none;vertical-align:1px}
+.pts.lead{background:var(--acc);color:var(--accfg)}.bump{animation:bump .7s ease}@keyframes bump{40%{transform:scale(1.4)}}
+.ov .card.vid{max-width:880px}.vwrap{position:relative;padding-top:56.25%;border-radius:8px;overflow:hidden;background:#000}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (prefers-reduced-motion:reduce){.bump{animation:none}}
 </style></head><body><main><h1 class="vh">Numerico</h1><img id="logo" class="logo" src="/logo.png" alt="Numerico" width="320" height="284"><div id="app"></div>
 <section id="story"><div class="c"><button class="bub" id="sb" aria-expanded="false" aria-controls="sbody"><span class="bx" aria-hidden="true"></span><span class="bl">See how Numerico was made</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><p class="mut sub">Sketches, prototypes and what players wrote</p></div>
 <div id="sbody" hidden>
@@ -160,21 +166,22 @@ h1+p{padding-right:112px}
 <script>
 const {C,T,K,ALL,BORDER,POS,GOALS}=Engine;
 const TYPEINFO=[['Whole','Counting numbers with no fractions, like 7, 42 or 100.'],['Irrational','Can’t be written as a fraction. Shown as roots, like √18.'],['Negative','Numbers below zero, like −5.'],['Decimal','A whole part and a fraction part, like 3.14. Goals round it to the nearest whole number.']];
-let ws=null,S=null,you=0,view=0,sel=null,info='',code=null,played=null,isBot=false,hintOn=false,HC=null,HT=null,pnl=null,tt=null;
+let ws=null,S=null,you=0,view=0,sel=null,info='',code=null,played=null,isBot=false,hintsLeft=3,HD=null,pts=[0,0],lastPts=null,showLearn=false,hintOn=false,HC=null,HT=null,pnl=null,tt=null;
 fetch('/api/played').then(r=>r.json()).then(d=>{played=d.n;if(!S)render()}).catch(()=>{});
-const SK='nm_sess';let oppOff=false,retry=0,guard=false;
+const SK='nm_sess',isSeen=()=>{try{return localStorage.getItem('nm_seen2')}catch(e){return null}};let oppOff=false,retry=0,guard=false;
 const getSess=()=>{try{return JSON.parse(localStorage.getItem(SK)||'null')}catch(e){return null}};
 const setSess=v=>{try{v?localStorage.setItem(SK,JSON.stringify(v)):localStorage.removeItem(SK)}catch(e){}};
 function connect(cb){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host);
 ws.onopen=()=>{retry=0;const s=getSess();if(s)ws.send(JSON.stringify({t:'rejoin',code:s.code,token:s.token}));if(cb)cb()};
 ws.onmessage=e=>{const m=JSON.parse(e.data);
 if(m.t=='wait'){code=m.code;info=m.code?'Share this code with your opponent: '+m.code+'. Waiting for them to join…':'Looking for an opponent…'}
-else if(m.t=='state'){if(!S||(S.over&&!m.s.over))view=m.you;if(!S||S.turn!=m.s.turn||S.phase!=m.s.phase){sel=null;hintOn=false}you=m.you;isBot=!!m.bot;S=m.s;info='';oppOff=false;if(m.token)setSess({code:m.code,token:m.token});
-if(!guard){guard=true;try{history.pushState({g:1},'')}catch(e){}}}
+else if(m.t=='state'){const fresh=!S;if(fresh)lastPts=null;if(!S||(S.over&&!m.s.over))view=m.you;if(!S||S.turn!=m.s.turn||S.phase!=m.s.phase){sel=null;hintOn=false;HD=null}you=m.you;if(m.hints!=null)hintsLeft=m.hints;if(m.scores)pts=m.scores;isBot=!!m.bot;S=m.s;info='';oppOff=false;if(m.token)setSess({code:m.code,token:m.token});
+if(!guard){guard=true;try{history.pushState({g:1},'')}catch(e){}}if(fresh&&!m.s.over&&!isSeen())showLearn=true}
+else if(m.t=='hint'){if(m.none){hintsLeft=0;info='You have used all your hints for this game.'}else{HD=m.hint;hintOn=true;hintsLeft=m.left;if(HD&&S.phase=='place')sel=HD.tile}}
 else if(m.t=='opp')oppOff=!m.online;
 else if(m.t=='err'){info=m.msg;if(m.code=='gone'){setSess(null);S=null}}
 else if(m.t=='left'){S=null;setSess(null);oppOff=false;info='Your opponent left the game.'}
-render()};
+render();if(showLearn){showLearn=false;learn(0)}};
 ws.onclose=()=>{ws=null;if(getSess()&&retry<40){info='Connection lost. Trying to reconnect…';setTimeout(()=>connect(),Math.min(1000*++retry,5000))}else if(S){S=null;info='Connection lost. Reload the page to reconnect.'}render()}}
 const send=o=>{const s=()=>ws.send(JSON.stringify(o));if(ws&&ws.readyState==1)s();else if(!ws){info='Reconnecting…';connect(s);render()}};
 window.addEventListener('beforeunload',e=>{if(S&&!S.over){e.preventDefault();e.returnValue=''}});
@@ -196,21 +203,21 @@ return`<div class="lobby"><p class="mut">A tile-laying maths game. Play a strang
 <div class="duo"><div class="card"><h2>Play online</h2><p class="mut">Get paired with the next player who is looking for a game.</p><button class="btn" data-a="quick">Quick match</button></div>
 <div class="card"><h2>Play a friend</h2><p class="mut">Create a game and send your friend the 4-letter code.</p><button class="btn" data-a="create">Create a game</button><p class="mut" style="margin:14px 0 6px">or enter a code to join</p><div><input id="cd" maxlength="4" placeholder="CODE" autocomplete="off"> <button class="btn" data-a="join">Join</button></div></div>
 <div class="card"><h2>Play solo</h2><p class="mut">Practise against the computer.</p><div class="pair"><button class="btn" data-a="solo" data-lv="easy">Easy</button><button class="btn" data-a="solo" data-lv="normal">Normal</button></div></div></div>
-${inf}<p><button class="sec" data-t="open">Learn to play</button></p></div>`}
+${inf}<p class="row2"><button class="sec" data-t="open">Learn to play</button><button class="sec" data-t="video">Sample Trial Play</button></p></div>`}
 function game(){const yt=S.turn==you&&!S.over;let h='';
 if(S.over){const r=[0,1].map(i=>Engine.score(S,i)),w=r[0].total!=r[1].total?(r[0].total>r[1].total?0:1):r[0].num!=r[1].num?(r[0].num>r[1].num?0:1):r[0].gl!=r[1].gl?(r[0].gl>r[1].gl?0:1):-1;
 h=`<h2>${w<0?'A tie, so victory is shared!':w==you?'You win!':isBot?'The computer wins':'Your opponent wins'}</h2><div class="boards">`+[you,1-you].map(i=>`<div><div class="card"><b>${i==you?'You':isBot?'Computer':'Opponent'}: ${r[i].total} points</b><br>Colour patterns ${r[i].col} × 10, number patterns ${r[i].num} × 15, goals ${r[i].gl} × 30<br><small class="mut">Goals: ${S.goals[i].map(g=>GOALS[g].n).join(', ')}</small></div>${board(i)}</div>`).join('')+`</div><p><button class="btn" data-a="again">Play again</button> <button class="danger" data-a="leave">Leave</button></p>`;return h}
-const hh=yt&&hintOn?Engine.hint(S,you):null;HC=hh&&hh.cell;HT=hh&&hh.tile;
+const hh=yt&&hintOn?HD:null;const bm=i=>lastPts&&lastPts[i]!==pts[i]?' bump':'',ld=i=>pts[i]>pts[1-i]?' lead':'';HC=hh&&hh.cell;HT=hh&&hh.tile;
 const say=!yt?(isBot?'The computer is thinking…':'Waiting for your opponent…'):S.phase=='place'?`<span class="pill">Step 1 of 2</span>${sel==null?'Tap a tile in your hand':'Now tap a free hexagon on your board'}`:'<span class="pill">Step 2 of 2</span>Tap a tile in the market to take it';
 h=`<p class="say">${say}</p>${info?`<p class="err">${info}</p>`:''}${oppOff?'<p class="err">Your opponent disconnected. They have a few minutes to rejoin.</p>':''}${hh?`<div class="hintbox"><b>Hint:</b> ${hh.why}</div>`:''}
-<div class="play"><div class="mine"><h3>Your board</h3>${board(you)}</div><div class="opp"><h3>${isBot?'Computer’s':'Opponent’s'} board</h3>${board(1-you)}</div>
+<div class="play"><div class="mine"><h3>Your board <span class="pts${ld(you)}${bm(you)}">${pts[you]} pts</span></h3>${board(you)}</div><div class="opp"><h3>${isBot?'Computer’s':'Opponent’s'} board <span class="pts${ld(1-you)}${bm(1-you)}">${pts[1-you]} pts</span></h3>${board(1-you)}</div>
 <div class="hm"><div><h3>Your hand</h3><div class="row">${S.hands[you].map(t=>tile(t,'hand')).join('')}</div></div>
 <div><h3>Market</h3><div class="row ${yt&&S.phase=='take'?'':'dim'}">${S.market.map(t=>tile(t,'market')).join('')}</div></div></div></div>
-<div class="bar"><button class="btn" data-a="hint">Hint</button><button class="sec" data-a="goals">My goals</button><button class="danger" data-a="leave">Leave game</button></div>`;return h}
+<div class="bar"><button class="btn" data-a="hint"${!yt||(hintsLeft<1&&!hintOn)?' disabled':''}>Hint (${hintsLeft} left)</button><button class="sec" data-a="goals">My goals</button><button class="danger" data-a="leave">Leave game</button></div>`;lastPts=pts.slice();return h}
 function render(){document.getElementById('app').innerHTML=S?game():lobby();document.getElementById('story').hidden=!!S;tip.style.display='none';document.getElementById('logo').className=S?'logo sm':'logo';if(pnl=='goals'&&S&&!S.over)goalsPanel()}
 document.getElementById('app').addEventListener('click',e=>{const el=e.target.closest('[data-gi],[data-k],[data-id],[data-sw],[data-view],[data-a]');if(!el)return;const d=el.dataset,mv=m=>send({t:'move',m});
 if('gi' in d){showTip(el);clearTimeout(tt);tt=setTimeout(()=>tip.style.display='none',4500);return}
-if(d.a=='hint'){hintOn=true;const q=Engine.hint(S,you);if(q&&S.phase=='place')sel=q.tile}
+if(d.a=='hint'){if(S.turn==you&&!S.over)send({t:'hint'})}
 else if(d.a=='goals'){pnl='goals';goalsPanel()}
 else if(d.a=='solo')send({t:'solo',level:el.dataset.lv});
 else if(d.a=='quick')send({t:'quick'});else if(d.a=='create')send({t:'create'});
@@ -245,10 +252,12 @@ const STEPS=[
 ['What the tiles show','Every tile has a number, and every number is one of four types. The type is spelled out in full on each tile and on the coloured hexagons around the edge of your board.',vTypes],
 ['Colours and patterns','Colour has nothing to do with the type: any colour can be any type. Three or more touching tiles of one colour score 10, and three or more of one type score 15. The printed edge hexagons count as touching tiles too.',vPat],
 ['Secret goals','You have three secret goals, one for each purple spot on your board. Surround a spot with six tiles that all fit its goal to score 30. Only the number part counts: √18 is 18, −5 is 5, and decimals round to the nearest whole number. Hover over (or tap) a purple spot to read its goal.',vGoal],
-['Stuck? Get help','Tap <b>Hint</b> for a suggested move. It highlights a tile and where to put it, and says why. <b>My goals</b> lists your secret goals. The <b>?</b> button reopens this guide, and the half-moon button switches between light and dark mode.','']];
+['Stuck? Get help','Tap <b>Hint</b> for a suggested move. It highlights a tile and where to put it, and says why. You get 3 hints per game. <b>My goals</b> lists your secret goals. The <b>?</b> button reopens this guide, and the half-moon button switches between light and dark mode.<p style="margin-top:14px"><button class="sec" data-t="video">Watch a sample trial play</button></p>','']];
 function learn(i){const last=i==STEPS.length-1,[h,b,v]=STEPS[i];pnl=null;
 document.getElementById('tut').innerHTML=`<div class="ov ovbig" data-t="close"><div class="card" role="dialog" aria-label="Learn Numerico"><div class="dots">${STEPS.map((_,j)=>j==i?'<b>●</b>':'○').join('')}</div><h2>${h}</h2>${v}<div>${b}</div>
 <div class="nav"><button class="lnk" data-t="close">${last?'':'Skip'}</button><span>${i?`<button class="lnk" data-t="${i-1}">Back</button> `:''}<button class="btn" data-t="${last?'close':i+1}">${last?'Got it':'Next'}</button></span></div></div></div>`}
+const VID='1bFawvDsnjI7RiR2Fc29vH9SiXBggcYH9';
+function video(){pnl=null;document.getElementById('tut').innerHTML=`<div class="ov ovbig" data-t="vclose"><div class="card vid" role="dialog" aria-label="Sample trial play"><h2>Sample trial play</h2><div class="vwrap"><iframe src="https://drive.google.com/file/d/${VID}/preview" title="Numerico sample trial play" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="nav"><span></span><button class="btn" data-t="vclose">Close</button></div></div></div>`}
 function goalsPanel(){const sc=Engine.score(S,you);document.getElementById('tut').innerHTML=`<div class="ov" data-t="close"><div class="card"><h2>Your secret goals</h2><p class="mut">Hover over a purple spot on your board to see its goal.</p>
 ${S.goals[you].map((g,i)=>`<div class="g"><b>${'ABC'[i]}</b> ${GOALS[g].n}<br><small>${GOALS[g].d}</small><br><button class="lnk" data-sw="${i}">Swap with next spot</button></div>`).join('')}
 <p class="mut">Points so far: colour patterns ${sc.col}, number patterns ${sc.num}, goals ${sc.gl}. Total ${sc.total}.</p><div class="nav"><span></span><button class="btn" data-t="close">Close</button></div></div></div>`}
@@ -260,11 +269,9 @@ document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-gi]')
 document.addEventListener('mouseout',e=>{if(e.target.closest('[data-gi]'))tip.style.display='none'});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-t],[data-sw]');if(!el)return;if(el.classList.contains('ov')&&e.target!==el)return;
 if(el.dataset.sw!==undefined){send({t:'move',m:{type:'swap',a:+el.dataset.sw,b:(+el.dataset.sw+1)%3}});return}
-const t=el.dataset.t;if(t=='open')learn(S&&!S.over?1:0);else if(t=='theme')toggleTheme();else if(t=='close')closeTut();else learn(+t)});
+const t=el.dataset.t;if(t=='open')learn(S&&!S.over?1:0);else if(t=='theme')toggleTheme();else if(t=='video')video();else if(t=='vclose')document.getElementById('tut').innerHTML='';else if(t=='close')closeTut();else learn(+t)});
 const sb=document.getElementById('sb'),sbody=document.getElementById('sbody');
 sb.addEventListener('click',()=>{const o=sb.getAttribute('aria-expanded')!='true';sb.setAttribute('aria-expanded',o);sbody.hidden=!o;sb.querySelector('.bl').textContent=o?'Close the story':'See how Numerico was made';if(o)setTimeout(()=>sbody.scrollIntoView({behavior:'smooth',block:'start'}),60)});
-let seen=null;try{seen=localStorage.getItem('nm_seen2')}catch(e){}
-if(!seen)learn(0);
 if(getSess()){info='Reconnecting to your game…';connect()}
 render();
 </script></body></html>

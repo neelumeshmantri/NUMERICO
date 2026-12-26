@@ -37,7 +37,7 @@ The physical game has been played at the European Conference on Games Based Lear
 | | |
 |:--:|:--:|
 | <img src="docs/landing.jpg" alt="Landing page with three ways to play"> | <img src="docs/game.jpg" alt="Gameplay with a hint and a goal tooltip"> |
-| **Three ways to play:** online, with a friend, or solo | **In play:** hint glow, goal tooltip, hand and market |
+| **Three ways to play:** online, with a friend, or solo | **In play:** live points, hint glow, goal tooltip, hand and market |
 | <img src="docs/learn.jpg" alt="Animated Learn guide"> | <img src="docs/game-dark.jpg" alt="Dark mode gameplay"> |
 | **Learn guide** with an animated walkthrough | **Dark mode** |
 
@@ -55,10 +55,12 @@ The physical game has been played at the European Conference on Games Based Lear
 - **No accounts:** nobody has to sign up or log in.
 
 ### Built for learning
-- **Learn guide:** a six-step walkthrough covering how to win, your turn, what the tiles show, colours and patterns, secret goals, and getting help. It opens on a first visit and any time from the **?** button.
+- **Learn guide:** a six-step walkthrough covering how to win, your turn, what the tiles show, colours and patterns, secret goals, and getting help. It opens automatically the first time you start a game (not on the landing page), and any time from the **?** button.
 - **Animated demo** showing the exact taps: pick a tile from your hand, tap a free hexagon, take a tile from the market.
 - **Step prompts:** the game screen shows just one short instruction ("Step 1 of 2: tap a tile in your hand"), and the tile or hexagon to tap next pulses.
-- **Hint button:** highlights a tile and where to put it, with a plain-language reason such as "it fits your Prime goal".
+- **Hint button:** highlights a tile and where to put it, with a plain-language reason such as "it fits your Prime goal". Each player gets **3 hints per game**. The server keeps the count, so reloading the page does not refill them.
+- **Live point counters:** both players' scores (you and your opponent, or you and the computer) sit next to the boards and update after every move.
+- **Sample Trial Play:** a button on the landing page (and in the Learn guide) plays a recorded trial game in a pop-up on the same page, with no new tab.
 - **Goal tooltips:** hover over (or tap) a purple spot on your board to read its secret goal. **My goals** lists them with explanations and lets you reassign them.
 - **Full-length number types:** Whole, Irrational, Negative and Decimal are spelled out on every tile and on the board edge, with a short explanation in the tile tooltip.
 
@@ -126,6 +128,7 @@ Everything is optional. These are environment variables:
 | `IDLE_MS` | `180000` | Playtime only counts if a move was made within this window |
 | `TICK_MS` | `60000` | How often playtime is counted |
 | `BOT_MS` | `1100` | Pause between the computer's steps |
+| `MAX_HINTS` | `3` | Hints each player gets per game |
 
 ### Deploy on Render
 
@@ -148,7 +151,7 @@ flowchart LR
 ```
 
 - **One rules engine, two places.** `public/engine.js` holds the entire game: tiles, boards, move checking, scoring, goals and the hint helper. The server runs it as the referee, and the browser reuses it to draw the board and compute hints.
-- **The server owns the game.** Browsers only send moves like "place tile 42 on cell 1,-2". The server validates the move, updates the state and sends each player their own view, with the opponent's goals and the tile bag removed.
+- **The server owns the game.** Browsers only send moves like "place tile 42 on cell 1,-2". The server validates the move, updates the state and sends each player their own view, with the opponent's goals and the tile bag removed. Hints are worked out and counted there too, and the live scores come from the same engine.
 - **Seats, not accounts.** Each player gets a secret random code for their seat, saved in the browser. After a disconnect the browser reconnects automatically and presents it to take the seat back.
 - **The computer is just another seat.** In a solo game the server plays seat 2 using the same helper behind the Hint button, with a few deliberate mistakes on Easy and Normal.
 
@@ -209,6 +212,7 @@ flowchart LR
 
 | Version | What changed |
 |---|---|
+| **v7** | Hints limited to 3 per game, counted on the server. The Learn guide now opens when your first game starts instead of on the landing page. New **Sample Trial Play** button plays a video pop-up on the same page. Live point counters for both players |
 | **v6** | New README with screenshots, tech stack and release notes. Conference photos added to the "Out in the world" section |
 | **v5** | Solo mode against the computer (Easy and Normal). Solo games add playtime once, online games add it for each player |
 | **v4** | New landing page with the logo, centred layout and side-by-side modes. Story section became a closed accordion with a bubbly button. Playtime shown in hours and minutes, counted per player, starting at one hour |

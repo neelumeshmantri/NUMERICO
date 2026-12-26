@@ -29,19 +29,20 @@ const code=()=>{let c;do c=Math.random().toString(36).slice(2,6).toUpperCase();w
 const tok=()=>crypto.randomBytes(12).toString('hex'); // secret rejoin code for one seat, only ever sent to that player
 // each player only receives their own goals until the game is over; the tile bag order is never sent
 const hide=(s,i)=>s.over?{...s,bag:[]}:{...s,bag:[],goals:s.goals.map((g,x)=>x===i?g:null)};
-const state=(r,i)=>({t:'state',s:hide(r.s,i),you:i,code:r.code,token:r.tok[i],bot:!!r.bot});
+const state=(r,i)=>({t:'state',s:hide(r.s,i),you:i,code:r.code,token:r.tok[i],bot:!!r.bot,hints:r.hu?MAX_HINTS-r.hu[i]:MAX_HINTS,scores:[E.score(r.s,0).total,E.score(r.s,1).total]});
 const push=r=>{r.p.forEach((w,i)=>send(w,state(r,i)));botTurn(r)};
-const start=(r,mode)=>{r.mode=mode||r.mode;r.s=E.newGame();r.counted=false;r.played=false;r.last=Date.now();const gid=r.gid=(r.gid||0)+1;track('started',r.mode);
+const start=(r,mode)=>{r.mode=mode||r.mode;r.s=E.newGame();r.counted=false;r.played=false;r.last=Date.now();r.hu=[0,0];r.hs=[-1,-1];r.hc=[null,null];r.step=0;const gid=r.gid=(r.gid||0)+1;track('started',r.mode);
 // counts once if this same game is still running after MIN_PLAY, finished or not
 setTimeout(()=>{if(rooms[r.code]===r&&r.gid===gid&&!r.played){r.played=true;track('played')}},MIN_PLAY);push(r)};
 function destroy(r,msg,skip){clearTimeout(r.kill);clearTimeout(r.bt);r.p.forEach(w=>{if(w){w.room=null;if(msg&&w!==skip)send(w,msg)}});delete rooms[r.code]}
 function leave(ws){if(waiting===ws)waiting=null;const r=ws.room;if(!r)return;ws.room=null;destroy(r,{t:'left'},ws)}
 /* ===== Computer opponent: seat 1 of a solo room. It plays with the same helper the Hint button uses, with some deliberate slips. ===== */
+const MAX_HINTS=+process.env.MAX_HINTS||3; // hints each player gets per game, counted here so a reload can't refill them
 const BOT_MS=+process.env.BOT_MS||1100;
 function botMove(r){const s=r.s,h=E.hint(s,1);if(!h)return;const dumb=Math.random()<(r.level==='easy'?.6:.12),pick=a=>a[Math.floor(Math.random()*a.length)];let m;
 if(s.phase==='place')m=dumb?{type:'place',tile:pick(s.hands[1]).id,cell:pick(E.INNER.filter(k=>E.isFree(s,1,k)))}:{type:'place',tile:h.tile,cell:h.cell};
 else m=dumb?{type:'take',tile:pick(s.market).id}:{type:'take',tile:h.tile};
-const n=E.move(s,m,1);if(n){r.s=n;r.last=Date.now();if(n.over&&!r.counted){r.counted=true;track('completed')}push(r)}}
+const n=E.move(s,m,1);if(n){r.s=n;r.step++;r.last=Date.now();if(n.over&&!r.counted){r.counted=true;track('completed')}push(r)}}
 function botTurn(r){clearTimeout(r.bt);if(r.bot&&r.s&&!r.s.over&&r.s.turn===1&&rooms[r.code]===r)r.bt=setTimeout(()=>{if(rooms[r.code]===r&&r.s&&!r.s.over&&r.s.turn===1)botMove(r)},BOT_MS)}
 wss.on('connection',ws=>{
 ws.on('message',raw=>{let m;try{m=JSON.parse(raw)}catch{return}
@@ -56,9 +57,12 @@ else if(m.t==='rejoin'){const r=rooms[String(m.code||'').trim().toUpperCase()],i
 if(i<0)return send(ws,{t:'err',code:'gone',msg:'That game has ended.'});
 const old=r.p[i];if(old&&old!==ws){old.room=null;old.close()} // same player opened a second tab: the newest one takes over
 r.p[i]=ws;ws.room=r;send(ws,state(r,i));send(r.p[1-i],{t:'opp',online:true});if(r.bot||(r.p[0]&&r.p[1]))clearTimeout(r.kill)}
+else if(m.t==='hint'&&ws.room&&ws.room.s&&!ws.room.s.over){const r=ws.room,i=r.p.indexOf(ws);if(i<0||r.s.turn!==i)return;
+if(r.hs[i]!==r.step){if(r.hu[i]>=MAX_HINTS)return send(ws,{t:'hint',none:true,left:0});r.hu[i]++;r.hs[i]=r.step;r.hc[i]=E.hint(r.s,i)} // asking again in the same step is free
+send(ws,{t:'hint',hint:r.hc[i],left:MAX_HINTS-r.hu[i]})}
 else if(m.t==='leave')leave(ws);
 else if(m.t==='move'&&ws.room&&ws.room.s){const r=ws.room,n=E.move(r.s,m.m,r.p.indexOf(ws));
-if(n){r.s=n;r.last=Date.now();if(n.over&&!r.counted){r.counted=true;track('completed')}push(r)}else send(ws,{t:'err',msg:'That move isn’t allowed.'})}
+if(n){r.s=n;r.step++;r.last=Date.now();if(n.over&&!r.counted){r.counted=true;track('completed')}push(r)}else send(ws,{t:'err',msg:'That move isn’t allowed.'})}
 else if(m.t==='again'&&ws.room&&ws.room.s&&ws.room.s.over&&(ws.room.bot?ws.room.p[0]:ws.room.p[0]&&ws.room.p[1]))start(ws.room)});
 ws.on('close',()=>{if(waiting===ws)waiting=null;const r=ws.room;if(!r)return;ws.room=null;const i=r.p.indexOf(ws);if(i<0)return;
 if(!r.s)return destroy(r); // nobody had joined yet, nothing to hold open
