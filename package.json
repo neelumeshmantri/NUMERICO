@@ -1,1 +1,25 @@
-{"name":"numerico","version":"1.0.0","private":true,"scripts":{"start":"node server.js"},"engines":{"node":">=18"},"dependencies":{"ws":"^8.18.0"}}
+{
+  "name": "numerico",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "description": "Numerico: a competitive, tile-laying, mathematical board game you can play online, with a friend, or against the computer.",
+  "keywords": [
+    "board-game",
+    "math",
+    "education",
+    "websockets",
+    "hexagon",
+    "multiplayer",
+    "nodejs"
+  ],
+  "author": "Neel Umesh Mantri"
+}
